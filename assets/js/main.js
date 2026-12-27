@@ -41,9 +41,12 @@ $(function () {
         $('[data-set-theme]').removeClass('active').attr('aria-pressed', 'false');
         $(`[data-set-theme="${themeKey}"]`).addClass('active').attr('aria-pressed', 'true');
 
-        // Sync Three.js Contact Network 3D scene palette if initialized
+        // Sync Three.js Contact & Hero Network 3D scene palettes if initialized
         if (typeof window.__syncContactNetworkTheme === 'function') {
             window.__syncContactNetworkTheme(themeKey);
+        }
+        if (typeof window.__syncHeroNetworkTheme === 'function') {
+            window.__syncHeroNetworkTheme(themeKey);
         }
 
         if (showNotification) {
@@ -155,298 +158,602 @@ $(function () {
 
     initHeroRoleTypewriter();
 
-    // Live Auto-Typing Backend Hero IDE (Developer.cs | Engineer.php | QueryTuning.sql)
-    const IDE_TAB_FILES = {
-        cs: {
-            tabId: 'ideTabCs',
-            filename: 'Developer.cs',
-            langShort: 'C#',
-            langFull: 'C# (.NET 8)',
-            console: {
-                badge: '200 OK',
-                cmd: '$ dotnet run --configuration Release',
-                line1: 'ASP.NET Core 8 Minimal API ready • DI & EF Core initialized',
-                line2: 'BuildApi() => "Clean, Fast & Scalable Systems" (11ms)'
-            },
-            lines: [
-                { num: 1, plain: '// ASP.NET Core 8 Minimal API Profile', html: '<span class="tok-cm">// ASP.NET Core 8 Minimal API Profile</span>' },
-                { num: 2, plain: 'namespace Yeasin.Portfolio.Core;', html: '<span class="tok-kw">namespace</span> <span class="tok-num">Yeasin.Portfolio.Core</span>;' },
-                { num: 3, plain: '', html: '&nbsp;' },
-                { num: 4, plain: 'public sealed record DeveloperProfile(', html: '<span class="tok-kw">public sealed record</span> <span class="tok-num">DeveloperProfile</span>(' },
-                { num: 5, plain: '    string Name = "Yeasin Arafat",', html: '    <span class="tok-key">string</span> Name = <span class="tok-str">"Yeasin Arafat"</span>,' },
-                { num: 6, plain: '    string Role = "Backend & Full-Stack",', html: '    <span class="tok-key">string</span> Role = <span class="tok-str">"Backend &amp; Full-Stack"</span>,' },
-                { num: 7, plain: '    string Framework = "ASP.NET Core 8",', html: '    <span class="tok-key">string</span> Framework = <span class="tok-str">"ASP.NET Core 8"</span>,' },
-                { num: 8, plain: '    string Database = "SQL Server + EF Core"', html: '    <span class="tok-key">string</span> Database = <span class="tok-str">"SQL Server + EF Core"</span>' },
-                { num: 9, plain: ') {', html: ') {' },
-                { num: 10, plain: '    public string BuildApi() =>', html: '    <span class="tok-kw">public</span> <span class="tok-key">string</span> <span class="tok-num">BuildApi</span>() =&gt;' },
-                { num: 11, plain: '        "Clean, Fast & Scalable Systems";', html: '        <span class="tok-str">"Clean, Fast &amp; Scalable Systems"</span>;' },
-                { num: 12, plain: '}', html: '}' }
-            ]
-        },
-        php: {
-            tabId: 'ideTabPhp',
-            filename: 'Engineer.php',
-            langShort: 'PHP',
-            langFull: 'PHP 8.3 (Laravel)',
-            console: {
-                badge: 'ONLINE',
-                cmd: '$ php artisan engineer:profile --env=production',
-                line1: 'Laravel 11 + PHP 8.3 booted • Redis cache HIT (3ms)',
-                line2: 'architecture() => "Clean APIs & Queue-Driven Jobs"'
-            },
-            lines: [
-                { num: 1, plain: '<?php // Laravel 11 Service Profile', html: '<span class="tok-kw">&lt;?php</span> <span class="tok-cm">// Laravel 11 Service Profile</span>' },
-                { num: 2, plain: 'namespace App\\Services;', html: '<span class="tok-kw">namespace</span> <span class="tok-num">App\\Services</span>;' },
-                { num: 3, plain: '', html: '&nbsp;' },
-                { num: 4, plain: 'final class EngineerProfile {', html: '<span class="tok-kw">final class</span> <span class="tok-num">EngineerProfile</span> {' },
-                { num: 5, plain: "    public string $name = 'Yeasin Arafat';", html: '    <span class="tok-kw">public</span> <span class="tok-key">string</span> $name = <span class="tok-str">\'Yeasin Arafat\'</span>;' },
-                { num: 6, plain: "    public array $stack = [", html: '    <span class="tok-kw">public</span> <span class="tok-key">array</span> $stack = [' },
-                { num: 7, plain: "        'PHP 8.3', 'Laravel 11', 'MySQL', 'Redis'", html: '        <span class="tok-str">\'PHP 8.3\'</span>, <span class="tok-str">\'Laravel 11\'</span>, <span class="tok-str">\'MySQL\'</span>, <span class="tok-str">\'Redis\'</span>' },
-                { num: 8, plain: '    ];', html: '    ];' },
-                { num: 9, plain: '', html: '&nbsp;' },
-                { num: 10, plain: '    public function architecture(): string {', html: '    <span class="tok-kw">public function</span> <span class="tok-num">architecture</span>(): <span class="tok-key">string</span> {' },
-                { num: 11, plain: "        return 'Clean APIs & Queue-Driven Jobs';", html: '        <span class="tok-kw">return</span> <span class="tok-str">\'Clean APIs &amp; Queue-Driven Jobs\'</span>;' },
-                { num: 12, plain: '    }', html: '    }' },
-                { num: 13, plain: '}', html: '}' }
-            ]
-        },
-        sql: {
-            tabId: 'ideTabSql',
-            filename: 'Profile.sql',
-            langShort: 'SQL',
-            langFull: 'SQL Server (T-SQL)',
-            console: {
-                badge: '1 ROW',
-                cmd: '$ sqlcmd -Q "SELECT * FROM dbo.SoftwareEngineers WHERE Handle=\'yeasin.dev\'"',
-                line1: 'Yeasin Arafat | Backend & Full-Stack | Laravel 11 · .NET 8 · SQL',
-                line2: '(1 row affected) • Execution time: 2ms'
-            },
-            lines: [
-                { num: 1, plain: '-- Backend & Full-Stack Engineer Profile', html: '<span class="tok-cm">-- Backend &amp; Full-Stack Engineer Profile</span>' },
-                { num: 2, plain: 'SELECT', html: '<span class="tok-kw">SELECT</span>' },
-                { num: 3, plain: "    FullName  = 'Yeasin Arafat',", html: '    <span class="tok-key">FullName</span>  = <span class="tok-str">\'Yeasin Arafat\'</span>,' },
-                { num: 4, plain: "    Role      = 'Backend & Full-Stack Engineer',", html: '    <span class="tok-key">Role</span>      = <span class="tok-str">\'Backend &amp; Full-Stack Engineer\'</span>,' },
-                { num: 5, plain: "    Backend   = 'PHP 8+, Laravel 11, C#, .NET 8',", html: '    <span class="tok-key">Backend</span>   = <span class="tok-str">\'PHP 8+, Laravel 11, C#, .NET 8\'</span>,' },
-                { num: 6, plain: "    Databases = 'SQL Server, MySQL, PostgreSQL, Redis',", html: '    <span class="tok-key">Databases</span> = <span class="tok-str">\'SQL Server, MySQL, PostgreSQL, Redis\'</span>,' },
-                { num: 7, plain: "    Frontend  = 'Bootstrap 5, JavaScript (ES6+), jQuery',", html: '    <span class="tok-key">Frontend</span>  = <span class="tok-str">\'Bootstrap 5, JavaScript (ES6+), jQuery\'</span>,' },
-                { num: 8, plain: "    DevOps    = 'Git, Docker, IIS, Nginx, CI/CD',", html: '    <span class="tok-key">DevOps</span>    = <span class="tok-str">\'Git, Docker, IIS, Nginx, CI/CD\'</span>,' },
-                { num: 9, plain: "    Location  = 'Dhaka, Bangladesh (UTC+6)'", html: '    <span class="tok-key">Location</span>  = <span class="tok-str">\'Dhaka, Bangladesh (UTC+6)\'</span>' },
-                { num: 10, plain: 'FROM dbo.SoftwareEngineers', html: '<span class="tok-kw">FROM</span> dbo.<span class="tok-num">SoftwareEngineers</span>' },
-                { num: 11, plain: "WHERE Handle = 'yeasin.dev';", html: '<span class="tok-kw">WHERE</span> <span class="tok-key">Handle</span> = <span class="tok-str">\'yeasin.dev\'</span>;' }
-            ]
-        }
-    };
+    /* ----------------------------------------------------------------------
+       2B. HERO 3D HOLOGRAPHIC PORTRAIT: RIGHT-FACE CODE CANVAS, PARALLAX & 3D BG
+       ---------------------------------------------------------------------- */
+    function initHeroPortraitCodeCanvas() {
+        const canvas = document.getElementById('hpCodeCanvas');
+        const img = document.getElementById('hpPortraitImg');
+        const wrap = document.getElementById('hpCircleInner');
+        if (!canvas || !img || !wrap) return;
 
-    let activeIdeTabKey = 'cs';
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
-    function escapeHtmlStr(str) {
-        return str
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
-    }
+        const CODE_SNIPPETS = [
+            '<?php namespace App\\Core;',
+            'Route::get("/api/v1", fn()',
+            'return response()->json($ok);',
+            'SELECT id,name FROM devs;',
+            'public async Task<IResult>',
+            'const api = await fetch(url);',
+            'DB::transaction(fn() => {',
+            'WHERE stack LIKE "%SQL%";',
+            'app.MapGet("/health", () =>',
+            'Cache::remember("k", 60, fn',
+            'JOIN skills s ON s.id=d.id',
+            'export async function run()',
+            'services.AddDbContext<App>(',
+            'Eloquent::query()->with($r);',
+            'ORDER BY latency_ms ASC;',
+            'jwt.verify(token, secret);',
+            'public sealed record Dev(',
+            'return Ok(new { ok = true });',
+            'Schema::create("projects",',
+            'await pool.query(sql, args);'
+        ];
 
-    let autoTypeRaf = null;
-    function startPortfolioAutoType(tabKey) {
-        if (tabKey && IDE_TAB_FILES[tabKey]) {
-            activeIdeTabKey = tabKey;
-        }
-        const activeFile = IDE_TAB_FILES[activeIdeTabKey] || IDE_TAB_FILES.cs;
-        const codeLines = activeFile.lines;
+        const LINE_HEIGHT = 9.4;
+        const CHAR_W = 4.9;
+        const FONT_SPEC = '600 7.8px "JetBrains Mono", "Fira Code", Consolas, monospace';
 
-        // Sync IDE header, tabpanel ARIA & status bar metadata
-        $('#akIdeLangShort').text(activeFile.langShort);
-        $('#akIdeLangFull').text(activeFile.langFull);
-        $('#akIdePanel').attr('aria-labelledby', activeFile.tabId);
+        let size = 440;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let cells = [];
+        let typedFloat = 0;
+        let lastTs = 0;
+        let rafId = null;
 
-        const $container = $('#akAutoTypeContainer');
-        if (!$container.length) {
-            return;
-        }
-        if (autoTypeRaf) {
-            cancelAnimationFrame(autoTypeRaf);
+        // Synthesize anatomical right-face fallback ONLY if local file:// blocks getImageData
+        function sampleFallbackLuminance(u, v) {
+            const dx = (u - 0.5) / 0.178;
+            const dy = (v - 0.41) / 0.218;
+            const d2 = dx * dx + dy * dy;
+            if (d2 > 1.0) return null;
+            // Subtle cheek/nose bridge highlight + soft jaw contour
+            const cheekDx = (u - 0.575) / 0.11;
+            const cheekDy = (v - 0.39) / 0.12;
+            const highlight = Math.exp(-(cheekDx * cheekDx + cheekDy * cheekDy) * 1.4) * 0.34;
+            const lum = Math.max(0.18, Math.min(0.84, 0.36 + (1 - d2) * 0.28 + highlight));
+            return lum;
         }
 
-        // Precompute character offsets per line
-        const offsets = [];
-        let totalChars = 0;
-        codeLines.forEach((line) => {
-            offsets.push(totalChars);
-            totalChars += line.plain.length + 1;
-        });
+        function buildFaceSkinCells() {
+            const rect = wrap.getBoundingClientRect();
+            size = Math.max(200, Math.round(rect.width || 440));
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-        if (prefersReducedMotion) {
-            const fullHtml = codeLines.map(
-                (line) => `<div class="ak-code-line"><span class="ak-ln">${line.num}</span><span>${line.html}</span></div>`
-            ).join('') + `<div class="ak-code-line mt-1"><span class="ak-ln">${codeLines.length + 1}</span><span class="ak-code-cursor"></span></div>`;
-            $container.html(fullHtml);
-            return;
-        }
+            canvas.width = Math.round(size * dpr);
+            canvas.height = Math.round(size * dpr);
 
-        let startTime = null;
-        const duration = 1250; // Crisp typing speed
-
-        function renderFrame(timestamp) {
-            if (!startTime) {
-                startTime = timestamp;
+            // Sample portrait pixels matching exact `object-fit: cover; object-position: center 22%`
+            let pixelData = null;
+            if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+                try {
+                    const off = document.createElement('canvas');
+                    off.width = size;
+                    off.height = size;
+                    const offCtx = off.getContext('2d', { willReadFrequently: true });
+                    if (offCtx) {
+                        const iw = img.naturalWidth;
+                        const ih = img.naturalHeight;
+                        const coverScale = Math.max(size / iw, size / ih);
+                        const drawW = iw * coverScale;
+                        const drawH = ih * coverScale;
+                        const drawX = (size - drawW) * 0.5;
+                        const drawY = (size - drawH) * 0.22;
+                        offCtx.drawImage(img, drawX, drawY, drawW, drawH);
+                        pixelData = offCtx.getImageData(0, 0, size, size).data;
+                    }
+                } catch (err) {
+                    pixelData = null;
+                }
             }
-            const elapsed = Math.max(0, timestamp - startTime - 120);
-            const currentChars = Math.min(totalChars, Math.floor((elapsed / duration) * totalChars));
 
-            let htmlOut = '';
-            codeLines.forEach((line, idx) => {
-                const lineStart = offsets[idx];
-                const lineEnd = lineStart + line.plain.length;
+            const minX = size * 0.5;
+            const maxX = size * 0.73;
+            const minY = size * 0.16;
+            const maxY = size * 0.65;
 
-                if (currentChars <= lineStart) {
-                    return;
-                } else if (currentChars >= lineEnd) {
-                    htmlOut += `<div class="ak-code-line"><span class="ak-ln">${line.num}</span><span>${line.html}</span></div>`;
+            const nextCells = [];
+            let rowIdx = 0;
+
+            for (let y = minY + LINE_HEIGHT * 0.6; y < maxY - 2; y += LINE_HEIGHT) {
+                const snippet = CODE_SNIPPETS[rowIdx % CODE_SNIPPETS.length];
+                let colIdx = 0;
+
+                for (let x = minX + 1.5; x < maxX - CHAR_W; x += CHAR_W) {
+                    const ch = snippet[colIdx % snippet.length];
+                    colIdx++;
+                    if (ch === ' ') continue;
+
+                    const sx = Math.min(size - 1, Math.max(0, Math.round(x + CHAR_W * 0.45)));
+                    const sy = Math.min(size - 1, Math.max(0, Math.round(y - LINE_HEIGHT * 0.3)));
+
+                    let lum = null;
+                    if (pixelData) {
+                        const pIdx = (sy * size + sx) * 4;
+                        const r = pixelData[pIdx];
+                        const g = pixelData[pIdx + 1];
+                        const b = pixelData[pIdx + 2];
+                        const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                        const isFaceSkin = (r > g * 1.05 && r > b * 1.1 && l > 0.16) || l > 0.42;
+                        if (isFaceSkin) {
+                            lum = l;
+                        }
+                    } else {
+                        lum = sampleFallbackLuminance(sx / size, sy / size);
+                    }
+
+                    if (lum !== null) {
+                        nextCells.push({ x, y, ch, lum });
+                    }
+                }
+                rowIdx++;
+            }
+
+            cells = nextCells;
+            if (cells.length > 0 && typedFloat >= cells.length) {
+                typedFloat = 0;
+            }
+        }
+
+        function drawFrame(nowTs) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, size, size);
+
+            if (!cells.length) return;
+
+            ctx.save();
+            // Strict right-half face region clip (no vertical seam, no tint box)
+            ctx.beginPath();
+            ctx.rect(size * 0.5, size * 0.16, size * 0.23, size * 0.49);
+            ctx.clip();
+
+            ctx.font = FONT_SPEC;
+            ctx.textBaseline = 'alphabetic';
+
+            const total = cells.length;
+            const cursorIdx = prefersReducedMotion ? total - 1 : Math.floor(typedFloat) % (total + 28);
+            const regionTop = size * 0.16;
+            const regionH = size * 0.49;
+            const waveY = regionTop + (((nowTs || 0) * 0.042) % regionH);
+
+            for (let i = 0; i < total; i++) {
+                const cell = cells[i];
+                const lum = cell.lum;
+
+                // Subtle vertical glow wave travelling down rows
+                const distWave = Math.abs(cell.y - waveY);
+                const waveBoost = distWave < 30 ? (1 - distWave / 30) * 0.24 : 0;
+
+                if (!prefersReducedMotion && i === cursorIdx) {
+                    // Active glowing emerald cursor
+                    ctx.shadowColor = '#4ade80';
+                    ctx.shadowBlur = 10;
+                    ctx.fillStyle = '#4ade80';
+                    ctx.fillText(cell.ch, cell.x, cell.y);
+                    ctx.shadowBlur = 0;
+                    continue;
+                }
+
+                if (!prefersReducedMotion && i < cursorIdx && i >= cursorIdx - 3) {
+                    // 3-character fading emerald trail
+                    const trailPos = cursorIdx - i; // 1, 2, or 3
+                    const trailAlpha = Math.min(1, 0.96 - (trailPos - 1) * 0.22);
+                    ctx.shadowColor = 'rgba(74, 222, 128, 0.7)';
+                    ctx.shadowBlur = 6 - trailPos * 1.4;
+                    ctx.fillStyle = `rgba(134, 239, 172, ${trailAlpha.toFixed(3)})`;
+                    ctx.fillText(cell.ch, cell.x, cell.y);
+                    ctx.shadowBlur = 0;
+                    continue;
+                }
+
+                if (i < cursorIdx || prefersReducedMotion) {
+                    // Typed character color mapped to facial brightness
+                    const alpha = Math.min(0.96, 0.34 + lum * 0.56 + waveBoost);
+                    if (lum > 0.62) {
+                        ctx.shadowColor = 'rgba(56, 189, 248, 0.7)';
+                        ctx.shadowBlur = 5;
+                        ctx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(3)})`;
+                    } else if (lum > 0.42) {
+                        ctx.shadowBlur = 0;
+                        ctx.fillStyle = `rgba(125, 211, 252, ${alpha.toFixed(3)})`;
+                    } else if (lum > 0.25) {
+                        ctx.shadowBlur = 0;
+                        ctx.fillStyle = `rgba(167, 139, 250, ${alpha.toFixed(3)})`;
+                    } else {
+                        ctx.shadowBlur = 0;
+                        ctx.fillStyle = `rgba(74, 222, 128, ${alpha.toFixed(3)})`;
+                    }
+                    ctx.fillText(cell.ch, cell.x, cell.y);
+                    if (lum > 0.62) ctx.shadowBlur = 0;
                 } else {
-                    const subCount = currentChars - lineStart;
-                    const subText = escapeHtmlStr(line.plain.substring(0, subCount));
-                    htmlOut += `<div class="ak-code-line"><span class="ak-ln">${line.num}</span><span>${subText}<span class="ak-code-cursor"></span></span></div>`;
+                    // Faint untyped silhouette characters
+                    const ghostAlpha = Math.min(0.32, lum * 0.22 + waveBoost * 0.22);
+                    ctx.fillStyle = `rgba(56, 189, 248, ${ghostAlpha.toFixed(3)})`;
+                    ctx.fillText(cell.ch, cell.x, cell.y);
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function tick(ts) {
+            if (!isHeroVisible || document.hidden || prefersReducedMotion) {
+                rafId = null;
+                lastTs = 0;
+                return;
+            }
+            if (!lastTs) lastTs = ts;
+            const dt = Math.min(80, ts - lastTs);
+            lastTs = ts;
+
+            if (cells.length > 0) {
+                // Smooth continuous typing (~28 chars/sec) with brief hold before cycling
+                typedFloat += (dt / 1000) * 28;
+                if (typedFloat >= cells.length + 28) {
+                    typedFloat = 0;
+                }
+            }
+
+            drawFrame(ts);
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function startOverlay() {
+            if (prefersReducedMotion) {
+                drawFrame(0);
+                return;
+            }
+            if (!rafId && isHeroVisible && !document.hidden) {
+                lastTs = 0;
+                rafId = requestAnimationFrame(tick);
+            }
+        }
+
+        function stopOverlay() {
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        }
+
+        function initAfterImage() {
+            buildFaceSkinCells();
+            drawFrame(0);
+            startOverlay();
+        }
+
+        if (img.complete && img.naturalWidth > 0) {
+            initAfterImage();
+        } else {
+            img.addEventListener('load', initAfterImage, { once: true });
+            img.addEventListener('error', initAfterImage, { once: true });
+        }
+
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(function () {
+                buildFaceSkinCells();
+                if (prefersReducedMotion || !rafId) {
+                    drawFrame(0);
                 }
             });
+            ro.observe(wrap);
+        }
 
-            if (currentChars >= totalChars) {
-                htmlOut += `<div class="ak-code-line mt-1"><span class="ak-ln">${codeLines.length + 1}</span><span class="ak-code-cursor"></span></div>`;
+        heroVisibilityCallbacks.push(function (visible) {
+            if (visible && !document.hidden) {
+                startOverlay();
+            } else {
+                stopOverlay();
+            }
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                stopOverlay();
+            } else {
+                startOverlay();
+            }
+        });
+    }
+
+    initHeroPortraitCodeCanvas();
+
+    // Lightweight Three.js r128 Network 3D Background behind Hero (~85 glowing nodes + subtle lines)
+    function initHeroNetwork3D() {
+        const canvasEl = document.getElementById('heroNetworkCanvas');
+        const noop = { setTheme: function () {} };
+        if (!heroSectionEl || !canvasEl || typeof window.THREE === 'undefined') {
+            return noop;
+        }
+
+        const THREE_REF = window.THREE;
+        let renderer;
+        try {
+            renderer = new THREE_REF.WebGLRenderer({
+                canvas: canvasEl,
+                antialias: true,
+                alpha: true,
+                powerPreference: 'high-performance'
+            });
+        } catch (err) {
+            return noop;
+        }
+
+        const HERO_PALETTES = {
+            dark: {
+                nodes: [0x38bdf8, 0x818cf8, 0x4ade80, 0xa78bfa],
+                nodeOpacity: 0.88,
+                lineColor: 0x6366f1,
+                lineOpacity: 0.2,
+                blending: THREE_REF.AdditiveBlending
+            },
+            light: {
+                nodes: [0x0284c7, 0x4f46e5, 0x059669, 0x7c3aed],
+                nodeOpacity: 0.72,
+                lineColor: 0x4f46e5,
+                lineOpacity: 0.16,
+                blending: THREE_REF.NormalBlending
+            }
+        };
+
+        let activeThemeKey = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        let activePalette = HERO_PALETTES[activeThemeKey];
+
+        renderer.setClearColor(0x000000, 0);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const scene = new THREE_REF.Scene();
+        const w0 = heroSectionEl.clientWidth || window.innerWidth;
+        const h0 = heroSectionEl.clientHeight || window.innerHeight;
+        const camera = new THREE_REF.PerspectiveCamera(56, w0 / Math.max(1, h0), 0.1, 160);
+        camera.position.set(0, 0, 26);
+        renderer.setSize(w0, h0, false);
+
+        // Glowing circular sprite for hero nodes
+        const sprite = document.createElement('canvas');
+        sprite.width = 48;
+        sprite.height = 48;
+        const sCtx = sprite.getContext('2d');
+        if (sCtx) {
+            const g = sCtx.createRadialGradient(24, 24, 1, 24, 24, 22);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            sCtx.fillStyle = g;
+            sCtx.fillRect(0, 0, 48, 48);
+        }
+        const nodeTexture = new THREE_REF.CanvasTexture(sprite);
+
+        const NODE_COUNT = 85;
+        const BOUNDS = { x: 24, y: 14, zMin: -16, zMax: 8 };
+        const positions = new Float32Array(NODE_COUNT * 3);
+        const colors = new Float32Array(NODE_COUNT * 3);
+        const velocities = new Float32Array(NODE_COUNT * 3);
+        const tmpColor = new THREE_REF.Color();
+
+        for (let i = 0; i < NODE_COUNT; i++) {
+            const idx = i * 3;
+            positions[idx] = (Math.random() * 2 - 1) * BOUNDS.x;
+            positions[idx + 1] = (Math.random() * 2 - 1) * BOUNDS.y;
+            positions[idx + 2] = BOUNDS.zMin + Math.random() * (BOUNDS.zMax - BOUNDS.zMin);
+
+            velocities[idx] = (Math.random() - 0.5) * 0.024;
+            velocities[idx + 1] = (Math.random() - 0.5) * 0.02;
+            velocities[idx + 2] = (Math.random() - 0.5) * 0.022;
+
+            tmpColor.setHex(activePalette.nodes[i % activePalette.nodes.length]);
+            colors[idx] = tmpColor.r;
+            colors[idx + 1] = tmpColor.g;
+            colors[idx + 2] = tmpColor.b;
+        }
+
+        const pGeo = new THREE_REF.BufferGeometry();
+        const pPosAttr = new THREE_REF.BufferAttribute(positions, 3);
+        const pColAttr = new THREE_REF.BufferAttribute(colors, 3);
+        pGeo.setAttribute('position', pPosAttr);
+        pGeo.setAttribute('color', pColAttr);
+
+        const pMat = new THREE_REF.PointsMaterial({
+            size: 0.4,
+            map: nodeTexture,
+            vertexColors: true,
+            transparent: true,
+            opacity: activePalette.nodeOpacity,
+            blending: activePalette.blending,
+            depthWrite: false,
+            sizeAttenuation: true
+        });
+        scene.add(new THREE_REF.Points(pGeo, pMat));
+
+        const MAX_SEGS = 280;
+        const linePositions = new Float32Array(MAX_SEGS * 2 * 3);
+        const lGeo = new THREE_REF.BufferGeometry();
+        const lPosAttr = new THREE_REF.BufferAttribute(linePositions, 3);
+        lGeo.setAttribute('position', lPosAttr);
+        lGeo.setDrawRange(0, 0);
+
+        const lMat = new THREE_REF.LineBasicMaterial({
+            color: activePalette.lineColor,
+            transparent: true,
+            opacity: activePalette.lineOpacity,
+            blending: activePalette.blending,
+            depthWrite: false
+        });
+        scene.add(new THREE_REF.LineSegments(lGeo, lMat));
+
+        let targetMx = 0;
+        let targetMy = 0;
+        let smoothMx = 0;
+        let smoothMy = 0;
+        let rafId = null;
+
+        function renderHero3D(stepMotion) {
+            if (stepMotion) {
+                for (let i = 0; i < NODE_COUNT; i++) {
+                    const idx = i * 3;
+                    let nx = positions[idx] + velocities[idx];
+                    let ny = positions[idx + 1] + velocities[idx + 1];
+                    let nz = positions[idx + 2] + velocities[idx + 2];
+
+                    if (nx > BOUNDS.x || nx < -BOUNDS.x) {
+                        velocities[idx] *= -1;
+                        nx = Math.max(-BOUNDS.x, Math.min(BOUNDS.x, nx));
+                    }
+                    if (ny > BOUNDS.y || ny < -BOUNDS.y) {
+                        velocities[idx + 1] *= -1;
+                        ny = Math.max(-BOUNDS.y, Math.min(BOUNDS.y, ny));
+                    }
+                    if (nz > BOUNDS.zMax || nz < BOUNDS.zMin) {
+                        velocities[idx + 2] *= -1;
+                        nz = Math.max(BOUNDS.zMin, Math.min(BOUNDS.zMax, nz));
+                    }
+
+                    positions[idx] = nx;
+                    positions[idx + 1] = ny;
+                    positions[idx + 2] = nz;
+                }
+                pPosAttr.needsUpdate = true;
             }
 
-            $container.html(htmlOut);
+            const threshSq = 7.2 * 7.2;
+            let segCount = 0;
+            for (let i = 0; i < NODE_COUNT && segCount < MAX_SEGS; i++) {
+                const i3 = i * 3;
+                const ax = positions[i3];
+                const ay = positions[i3 + 1];
+                const az = positions[i3 + 2];
+                for (let j = i + 1; j < NODE_COUNT && segCount < MAX_SEGS; j++) {
+                    const j3 = j * 3;
+                    const dx = ax - positions[j3];
+                    const dy = ay - positions[j3 + 1];
+                    const dz = az - positions[j3 + 2];
+                    if (dx * dx + dy * dy + dz * dz <= threshSq) {
+                        const o = segCount * 6;
+                        linePositions[o] = ax;
+                        linePositions[o + 1] = ay;
+                        linePositions[o + 2] = az;
+                        linePositions[o + 3] = positions[j3];
+                        linePositions[o + 4] = positions[j3 + 1];
+                        linePositions[o + 5] = positions[j3 + 2];
+                        segCount++;
+                    }
+                }
+            }
+            lGeo.setDrawRange(0, segCount * 2);
+            lPosAttr.needsUpdate = true;
 
-            if (currentChars < totalChars) {
-                autoTypeRaf = requestAnimationFrame(renderFrame);
+            smoothMx += (targetMx - smoothMx) * 0.055;
+            smoothMy += (targetMy - smoothMy) * 0.055;
+            camera.position.x = smoothMx * 2.8;
+            camera.position.y = smoothMy * -1.9;
+            camera.lookAt(0, 0, -4);
+
+            renderer.render(scene, camera);
+        }
+
+        function loop() {
+            if (!isHeroVisible || document.hidden || prefersReducedMotion) {
+                rafId = null;
+                return;
+            }
+            rafId = requestAnimationFrame(loop);
+            renderHero3D(true);
+        }
+
+        function start() {
+            if (prefersReducedMotion) {
+                renderHero3D(false);
+                return;
+            }
+            if (!rafId && isHeroVisible && !document.hidden) {
+                rafId = requestAnimationFrame(loop);
             }
         }
 
-        autoTypeRaf = requestAnimationFrame(renderFrame);
+        function stop() {
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        }
+
+        function onResize() {
+            const w = heroSectionEl.clientWidth || window.innerWidth;
+            const h = heroSectionEl.clientHeight || window.innerHeight;
+            camera.aspect = w / Math.max(1, h);
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+            if (prefersReducedMotion || !rafId) {
+                renderHero3D(false);
+            }
+        }
+
+        window.addEventListener('resize', onResize, { passive: true });
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(onResize);
+            ro.observe(heroSectionEl);
+        }
+
+        heroSectionEl.addEventListener('mousemove', function (e) {
+            const rect = heroSectionEl.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            targetMx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            targetMy = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        }, { passive: true });
+
+        heroSectionEl.addEventListener('mouseleave', function () {
+            targetMx = 0;
+            targetMy = 0;
+        }, { passive: true });
+
+        heroVisibilityCallbacks.push(function (visible) {
+            if (visible && !document.hidden) start();
+            else stop();
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) stop();
+            else start();
+        });
+
+        renderHero3D(false);
+        start();
+
+        return {
+            setTheme: function (themeKey) {
+                activeThemeKey = themeKey === 'light' ? 'light' : 'dark';
+                activePalette = HERO_PALETTES[activeThemeKey];
+                for (let i = 0; i < NODE_COUNT; i++) {
+                    const idx = i * 3;
+                    tmpColor.setHex(activePalette.nodes[i % activePalette.nodes.length]);
+                    colors[idx] = tmpColor.r;
+                    colors[idx + 1] = tmpColor.g;
+                    colors[idx + 2] = tmpColor.b;
+                }
+                pColAttr.needsUpdate = true;
+                pMat.opacity = activePalette.nodeOpacity;
+                pMat.blending = activePalette.blending;
+                pMat.needsUpdate = true;
+
+                lMat.color.setHex(activePalette.lineColor);
+                lMat.opacity = activePalette.lineOpacity;
+                lMat.blending = activePalette.blending;
+                lMat.needsUpdate = true;
+
+                if (prefersReducedMotion || !rafId) {
+                    renderHero3D(false);
+                }
+            }
+        };
     }
 
-    startPortfolioAutoType('cs');
-
-    function selectIdeTab($tab, moveFocus = false) {
-        const selectedTab = $tab.data('ide-tab');
-        if (!selectedTab || !IDE_TAB_FILES[selectedTab]) return;
-
-        $('.ak-file-tab[data-ide-tab]')
-            .removeClass('active')
-            .attr('aria-selected', 'false')
-            .attr('tabindex', '-1');
-        $tab.addClass('active')
-            .attr('aria-selected', 'true')
-            .attr('tabindex', '0');
-
-        if (moveFocus) {
-            $tab.trigger('focus');
-        }
-        startPortfolioAutoType(selectedTab);
-        const $console = $('#akIdeConsole');
-        if ($console.length && !$console.prop('hidden')) {
-            renderIdeConsole(selectedTab, false);
-        }
-    }
-
-    let consoleRunTimer = null;
-    function renderIdeConsole(tabKey, animateRun = true) {
-        const activeFile = IDE_TAB_FILES[tabKey] || IDE_TAB_FILES.cs;
-        const out = activeFile.console;
-        const $console = $('#akIdeConsole');
-        if (!$console.length || !out) return;
-
-        if (consoleRunTimer) {
-            clearTimeout(consoleRunTimer);
-            consoleRunTimer = null;
-        }
-
-        $console.prop('hidden', false).addClass('is-open');
-        $('#akConsoleCmd').text(out.cmd);
-
-        if (animateRun && !prefersReducedMotion) {
-            $('#akConsoleBadge').text('RUN').addClass('is-running');
-            $('#akConsoleLine1').text(`Executing ${activeFile.filename}...`);
-            $('#akConsoleLine2').text('');
-            consoleRunTimer = setTimeout(function () {
-                $('#akConsoleBadge').text(out.badge).removeClass('is-running');
-                $('#akConsoleLine1').text(out.line1);
-                $('#akConsoleLine2').text(out.line2);
-            }, 380);
-        } else {
-            $('#akConsoleBadge').text(out.badge).removeClass('is-running');
-            $('#akConsoleLine1').text(out.line1);
-            $('#akConsoleLine2').text(out.line2);
-        }
-    }
-
-    $('#akConsoleCloseBtn').on('click', function () {
-        $('#akIdeConsole').removeClass('is-open').prop('hidden', true);
-    });
-
-    // Interactive Hero IDE Tab Switching (Developer.cs | Engineer.php | QueryTuning.sql)
-    $(document).on('click', '.ak-file-tab[data-ide-tab]', function () {
-        selectIdeTab($(this), false);
-    });
-
-    // WAI-ARIA Tablist Keyboard Navigation (ArrowLeft / ArrowRight / Home / End)
-    $(document).on('keydown', '.ak-file-tab[data-ide-tab]', function (e) {
-        const $tabs = $('.ak-file-tab[data-ide-tab]');
-        const idx = $tabs.index(this);
-        if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            selectIdeTab($tabs.eq((idx + 1) % $tabs.length), true);
-        } else if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            selectIdeTab($tabs.eq((idx - 1 + $tabs.length) % $tabs.length), true);
-        } else if (e.key === 'Home') {
-            e.preventDefault();
-            selectIdeTab($tabs.first(), true);
-        } else if (e.key === 'End') {
-            e.preventDefault();
-            selectIdeTab($tabs.last(), true);
-        }
-    });
-
-    // Run Profile Button -> Replay active IDE tab + reveal live execution console output
-    $('#akReplayCodeBtn').on('click', function () {
-        const activeFile = IDE_TAB_FILES[activeIdeTabKey] || IDE_TAB_FILES.cs;
-        startPortfolioAutoType(activeIdeTabKey);
-        renderIdeConsole(activeIdeTabKey, true);
-        showToast(`Executed ${activeFile.filename}`, activeFile.console ? activeFile.console.line1 : `Running ${activeFile.langFull}`, 'bi-terminal-fill');
-    });
-
-    /* ----------------------------------------------------------------------
-       2B. HERO TERMINAL RESUME DOWNLOAD & GIT LOG PROJECTS HOVER POPUP
-       ---------------------------------------------------------------------- */
-    // Easy-to-edit array for View Projects -> `git log --oneline -3` hover popup
-    const HERO_GIT_LOG_PROJECTS = [
-        { hash: 'a3f9c1', message: 'feat: E-commerce REST API' },
-        { hash: '7be204', message: 'feat: HR & Payroll System' },
-        { hash: '1c88de', message: 'fix: Inventory query 4× faster' }
-    ];
-
-    function renderHeroGitLogPopup() {
-        const $list = $('#heroGitLogList');
-        if (!$list.length) return;
-        const html = HERO_GIT_LOG_PROJECTS.map(function (item) {
-            return (
-                '<div class="yd-gitlog-item">' +
-                    '<span class="yd-gitlog-hash">' + $('<div>').text(item.hash).html() + '</span>' +
-                    '<span class="yd-gitlog-msg">' + $('<div>').text(item.message).html() + '</span>' +
-                '</div>'
-            );
-        }).join('');
-        $list.html(html);
-    }
-    renderHeroGitLogPopup();
-
-    // View Projects button smooth scroll to #projects
-    $('#heroViewProjectsBtn').on('click', function (e) {
-        const target = document.querySelector('#projects');
-        if (target) {
-            e.preventDefault();
-            target.scrollIntoView({ behavior: 'smooth' });
-        }
-    });
+    const heroNetwork3D = initHeroNetwork3D();
+    window.__syncHeroNetworkTheme = function (themeKey) {
+        heroNetwork3D.setTheme(themeKey);
+    };
 
     // Unified Resume Download Handler (Honest availability check, no fake progress or fabricated file sizes)
     async function triggerResumeDownload(resumePath) {
@@ -466,7 +773,7 @@ $(function () {
                 if (!response.ok) {
                     showToast(
                         'Resume PDF Unavailable',
-                        'Yeasin_CV.pdf has not been uploaded yet. You can reach out via hello@yeasin.dev.',
+                        'Yeasin_CV.pdf has not been uploaded yet. You can reach out via yeasinshuvo76@gmail.com.',
                         'bi-info-circle-fill'
                     );
                     return;
@@ -476,7 +783,7 @@ $(function () {
             } catch (err) {
                 showToast(
                     'Resume PDF Unavailable',
-                    'Could not verify Yeasin_CV.pdf right now. Contact hello@yeasin.dev for a direct copy.',
+                    'Could not verify Yeasin_CV.pdf right now. Contact yeasinshuvo76@gmail.com for a direct copy.',
                     'bi-exclamation-circle-fill'
                 );
             }
@@ -498,18 +805,13 @@ $(function () {
         triggerResumeDownload(resumePath);
     });
 
-    // 3D Perspective Tilt on Hero Code Terminal + Interactive Ambient Spotlight (Hero-scoped & passive)
+    // Desktop Mouse Parallax Tilt on 3D Holographic Portrait (rotateY ±10deg, rotateX ±8deg) + Hero Spotlight
     const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    const tiltCard = document.getElementById('akHeroTiltCard');
-    if (tiltCard && heroSectionEl && !isTouchDevice && !prefersReducedMotion) {
+    const portraitTiltEl = document.getElementById('hpPortraitTilt');
+    if (portraitTiltEl && heroSectionEl && !isTouchDevice && !prefersReducedMotion) {
         let tiltRaf = 0;
         let lastClientX = 0;
         let lastClientY = 0;
-        let cachedHeroRect = heroSectionEl.getBoundingClientRect();
-
-        window.addEventListener('resize', function () {
-            cachedHeroRect = heroSectionEl.getBoundingClientRect();
-        }, { passive: true });
 
         heroSectionEl.addEventListener('mousemove', function (e) {
             if (!isHeroVisible || document.hidden) return;
@@ -518,21 +820,24 @@ $(function () {
             if (tiltRaf) return;
             tiltRaf = requestAnimationFrame(function () {
                 tiltRaf = 0;
-                const nx = (lastClientX / window.innerWidth - 0.5) * 16;
-                const ny = (lastClientY / window.innerHeight - 0.5) * 16;
-                tiltCard.style.transform = `perspective(1000px) rotateY(${(nx * 0.45).toFixed(2)}deg) rotateX(${(-ny * 0.45).toFixed(2)}deg)`;
+                const rect = heroSectionEl.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const normX = Math.max(-1, Math.min(1, ((lastClientX - rect.left) / rect.width - 0.5) * 2));
+                const normY = Math.max(-1, Math.min(1, ((lastClientY - rect.top) / rect.height - 0.5) * 2));
 
-                if (cachedHeroRect.width > 0 && cachedHeroRect.height > 0) {
-                    const relX = ((lastClientX - cachedHeroRect.left) / cachedHeroRect.width) * 100;
-                    const relY = ((lastClientY - cachedHeroRect.top) / cachedHeroRect.height) * 100;
-                    heroSectionEl.style.setProperty('--hero-mx', `${Math.max(0, Math.min(100, relX)).toFixed(1)}%`);
-                    heroSectionEl.style.setProperty('--hero-my', `${Math.max(0, Math.min(100, relY)).toFixed(1)}%`);
-                }
+                const rotY = (normX * 10).toFixed(2);   // ±10deg
+                const rotX = (-normY * 8).toFixed(2);   // ±8deg
+                portraitTiltEl.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+
+                const relX = ((lastClientX - rect.left) / rect.width) * 100;
+                const relY = ((lastClientY - rect.top) / rect.height) * 100;
+                heroSectionEl.style.setProperty('--hero-mx', `${Math.max(0, Math.min(100, relX)).toFixed(1)}%`);
+                heroSectionEl.style.setProperty('--hero-my', `${Math.max(0, Math.min(100, relY)).toFixed(1)}%`);
             });
         }, { passive: true });
 
         heroSectionEl.addEventListener('mouseleave', function () {
-            tiltCard.style.transform = '';
+            portraitTiltEl.style.transform = 'rotateY(0deg) rotateX(0deg)';
         }, { passive: true });
     }
 
@@ -1848,9 +2153,6 @@ $(function () {
             { group: 'Quick Actions', label: 'Copy Email Address', hint: 'yeasinshuvo76@gmail.com', icon: 'bi-clipboard-check', keywords: 'mail clipboard', run: () => $('.copy-email-btn').first().trigger('click') },
             { group: 'Quick Actions', label: 'Open GitHub Profile', hint: 'github.com/Yeasinarafatshuvo', icon: 'bi-github', keywords: 'code repos', run: () => window.open('https://github.com/Yeasinarafatshuvo', '_blank', 'noopener,noreferrer') },
             { group: 'Quick Actions', label: 'Open LinkedIn Profile', hint: 'linkedin.com', icon: 'bi-linkedin', keywords: 'social profile', run: () => window.open('https://www.linkedin.com/in/yeasin-arafat-93b34919a/', '_blank', 'noopener,noreferrer') },
-            { group: 'Quick Actions', label: 'Hero IDE: C# (.NET 8)', hint: 'Developer.cs', icon: 'bi-filetype-cs', keywords: 'csharp dotnet code', run: () => { $('.ak-file-tab[data-ide-tab="cs"]').trigger('click'); document.querySelector('#home')?.scrollIntoView({ behavior: 'smooth' }); } },
-            { group: 'Quick Actions', label: 'Hero IDE: PHP Laravel', hint: 'Engineer.php', icon: 'bi-filetype-php', keywords: 'php laravel code', run: () => { $('.ak-file-tab[data-ide-tab="php"]').trigger('click'); document.querySelector('#home')?.scrollIntoView({ behavior: 'smooth' }); } },
-            { group: 'Quick Actions', label: 'Hero IDE: SQL Profile Query', hint: 'Profile.sql', icon: 'bi-filetype-sql', keywords: 'sql database profile skills select', run: () => { $('.ak-file-tab[data-ide-tab="sql"]').trigger('click'); document.querySelector('#home')?.scrollIntoView({ behavior: 'smooth' }); } },
 
             { group: 'Appearance', label: 'Theme: Obsidian Dark', hint: 'dark', icon: 'bi-moon-stars-fill', keywords: 'surface color mode night', run: () => applySurfaceTheme('dark', true) },
             { group: 'Appearance', label: 'Theme: Daylight Clean', hint: 'light', icon: 'bi-sun-fill', keywords: 'white surface mode day', run: () => applySurfaceTheme('light', true) }

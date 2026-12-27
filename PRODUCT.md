@@ -27,6 +27,7 @@ Currently developed and reviewed as a static frontend (`index.html`, `assets/css
 - **Frontend-first phase:** Keep the frontend self-contained, static-ready, and cleanly structured so dynamic data and backend APIs can be wired in later without rewriting the UI.
 - **Confirmed structural scope:** Keep the 6-section flow (`#home`, `#skills`, `#resume`, `#projects`, `#testimonials`, `#contact` + footer). Do not add an About Me Bento section, Services section, FAQ section, Hero `Core Focus / Location / Email` strip, Hero 4-counter stats strip, or "Open to work" availability banners.
 - **Confirmed interaction boundaries:**
+  - Hero right column features a circular 3D holographic developer portrait (`assets/images/hero-portrait.jpg`) with 3 orbital rings, 6 floating 3D tech chips, a right-face-only pixel-sampled live-typing code canvas, and a lightweight Three.js Network 3D hero backdrop.
   - Skills use interactive buttons with domain filter tabs (`All | Backend | Frontend | Database | DevOps`)—no percentage bars or plain text lists.
   - Resume download triggers direct PDF download (`assets/Yeasin_CV.pdf`)—no printable resume modal.
   - Projects provide direct `Live View` and `GitHub` links—no project category filter bar or Case Study modal.

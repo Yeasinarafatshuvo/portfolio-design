@@ -652,12 +652,23 @@ a {
     --hero-my: 45%;
 }
 
+/* Lightweight Three.js Network 3D WebGL Background behind Hero */
+.hero-webgl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+    pointer-events: none;
+}
+
 /* Interactive Cursor-Reactive Atmospheric Spotlight + Subtle Architectural Vignette */
 .hero-spotlight-layer {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
     background:
         radial-gradient(640px circle at var(--hero-mx) var(--hero-my), rgba(var(--accent-rgb), 0.16), transparent 62%),
         radial-gradient(520px circle at 18% 22%, rgba(var(--accent-secondary-rgb), 0.09), transparent 60%),
@@ -1212,81 +1223,7 @@ a {
     border-color: #15803d;
 }
 
-/* Right Column: Layered 3D Glass IDE Stage + Baseline-Aligned Action Dock */
-.ak-hero-right {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1.05rem;
-    height: 100%;
-    position: relative;
-}
-
-.hero-ide-stage-wrap {
-    position: relative;
-    padding: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-/* Soft Static Aura Behind 3D IDE */
-.hero-ide-aura {
-    position: absolute;
-    inset: -20px -14px;
-    border-radius: 32px;
-    background:
-        radial-gradient(circle at 22% 25%, rgba(var(--accent-rgb), 0.22), transparent 55%),
-        radial-gradient(circle at 82% 78%, rgba(var(--accent-secondary-rgb), 0.14), transparent 55%);
-    filter: blur(34px);
-    opacity: 0.7;
-    pointer-events: none;
-    z-index: 0;
-}
-
-.ak-tilt-stage {
-    position: relative;
-    z-index: 2;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.16s ease-out;
-}
-
-.ak-code-terminal {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid transparent;
-    background:
-        linear-gradient(var(--bg-code), var(--bg-code)) padding-box,
-        linear-gradient(135deg, rgba(var(--accent-rgb), 0.62), rgba(148, 163, 184, 0.18) 45%, rgba(var(--accent-secondary-rgb), 0.55)) border-box;
-    box-shadow:
-        0 26px 60px -14px rgba(0, 0, 0, 0.72),
-        0 0 38px rgba(var(--accent-rgb), 0.18),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transition: box-shadow 0.4s ease, transform 0.4s ease;
-}
-
-.ak-code-terminal:hover {
-    box-shadow:
-        0 30px 68px -14px rgba(0, 0, 0, 0.8),
-        0 0 48px rgba(var(--accent-rgb), 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-.ak-terminal-bar {
-    background: linear-gradient(180deg, rgba(22, 27, 46, 0.96) 0%, rgba(14, 18, 32, 0.96) 100%);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-    padding: 0.58rem 0.95rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.65rem;
-}
-
+/* Keep terminal window dots shared with #skills skill_tree.json header */
 .ak-dots {
     display: inline-flex;
     align-items: center;
@@ -1304,321 +1241,333 @@ a {
 .ak-dot.yellow { background: #eab308; }
 .ak-dot.green { background: #22c55e; }
 
-.ak-ide-tabs {
-    flex: 0 1 auto;
-    margin-inline: auto;
+/* ==========================================================================
+   CIRCULAR 3D HOLOGRAPHIC DEVELOPER PORTRAIT + RIGHT-FACE LIVE CODE OVERLAY
+   ========================================================================== */
+.hp-stage {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 0.35rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    min-width: 0;
-    max-width: 100%;
+    justify-content: center;
+    width: 100%;
+    padding: 36px 28px;
+    perspective: 1150px;
 }
 
-.ak-ide-tabs::-webkit-scrollbar {
-    display: none;
+/* Soft Pulsing Radial Backlight Halo Behind the Circle */
+.hp-backlight-halo {
+    position: absolute;
+    width: min(540px, 98vw);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(99, 102, 241, 0.28) 0%,
+        rgba(56, 189, 248, 0.14) 45%,
+        transparent 72%
+    );
+    filter: blur(26px);
+    pointer-events: none;
+    z-index: 0;
+    animation: hpHaloPulse 5.2s ease-in-out infinite;
 }
 
-.ak-file-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.34rem;
-    padding: 0.22rem 0.62rem;
-    border-radius: 7px;
-    background: transparent;
-    border: 1px solid transparent;
-    color: #94a3b8;
-    font-size: 0.71rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+[data-theme="light"] .hp-backlight-halo {
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(79, 70, 229, 0.2) 0%,
+        rgba(14, 165, 233, 0.12) 45%,
+        transparent 72%
+    );
 }
 
-.ak-file-tab:hover {
-    color: #e2e8f0;
-    background: rgba(255, 255, 255, 0.05);
+@keyframes hpHaloPulse {
+    0%, 100% {
+        opacity: 0.78;
+        transform: scale(0.96);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.05);
+    }
 }
 
-.ak-file-tab.active {
-    background: rgba(var(--accent-rgb), 0.16);
-    border-color: rgba(var(--accent-rgb), 0.42);
-    color: #f8fafc;
-    box-shadow: inset 0 2px 0 var(--hud-warm);
+/* 3D Mouse-Parallax Tilt Assembly */
+.hp-tilt-rig {
+    position: relative;
+    width: min(440px, 90vw);
+    aspect-ratio: 1 / 1;
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
 }
 
-.ak-terminal-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.65rem;
-    color: #94a3b8;
-    flex-shrink: 0;
+/* 3 Thin Rotating Concentric Orbital Rings */
+.hp-ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
 }
 
-.ak-terminal-body {
-    flex: 1;
-    padding: 1.15rem 1.25rem;
-    font-size: 0.84rem;
-    line-height: 1.72;
-    color: #e2e8f0;
-    min-height: 292px;
-    overflow-x: auto;
-    background:
-        radial-gradient(circle at 85% 15%, rgba(var(--accent-rgb), 0.08), transparent 45%),
-        var(--bg-code);
+.hp-ring-1 {
+    inset: -4%;
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    border-top-color: rgba(56, 189, 248, 0.92);
+    border-bottom-color: rgba(56, 189, 248, 0.8);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.14);
+    z-index: 1;
+    animation: hpSpinCW 18s linear infinite;
 }
 
-/* Interactive Live Execution Output Console inside Hero IDE */
-.ak-ide-console {
-    background: rgba(7, 10, 18, 0.96);
-    border-top: 1px solid rgba(245, 158, 11, 0.36);
-    padding: 0.52rem 0.95rem 0.62rem;
-    font-size: 0.72rem;
-    line-height: 1.5;
-    color: #e2e8f0;
+.hp-ring-2 {
+    inset: -10%;
+    border: 1px dashed rgba(129, 140, 248, 0.32);
+    z-index: 1;
+    animation: hpSpinCCW 26s linear infinite;
 }
 
-.ak-ide-console[hidden] {
-    display: none;
+.hp-ring-3 {
+    inset: 3%;
+    border: 1px solid rgba(74, 222, 128, 0.25);
+    border-left-color: rgba(74, 222, 128, 0.88);
+    z-index: 4;
+    animation: hpSpinCW 13s linear infinite;
 }
 
-.ak-console-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.3rem;
+@keyframes hpSpinCW {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
-.ak-console-title {
+@keyframes hpSpinCCW {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+}
+
+/* Circular 3px Gradient Frame & Glow Shadow */
+.hp-circle-border {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(
+        135deg,
+        rgba(56, 189, 248, 0.85),
+        rgba(129, 140, 248, 0.4),
+        rgba(74, 222, 128, 0.65)
+    );
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.72),
+        0 0 42px rgba(56, 189, 248, 0.22);
+}
+
+[data-theme="light"] .hp-circle-border {
+    box-shadow:
+        0 22px 54px rgba(15, 23, 42, 0.24),
+        0 0 36px rgba(56, 189, 248, 0.2);
+}
+
+.hp-circle-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #060b16;
+    isolation: isolate;
+}
+
+/* Real Portrait Asset */
+.hp-portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    position: relative;
+    z-index: 1;
+}
+
+/* Very Subtle Pulsing Holographic Mesh Overlay Masked Strictly to Face Oval */
+.hp-holo-mesh {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.22;
+    mix-blend-mode: screen;
+    background-image:
+        linear-gradient(rgba(56, 189, 248, 0.26) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(129, 140, 248, 0.22) 1px, transparent 1px);
+    background-size: 14px 14px;
+    -webkit-mask-image: radial-gradient(ellipse 21% 25% at 50% 41%, black 42%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
+    mask-image: radial-gradient(ellipse 21% 25% at 50% 41%, black 42%, rgba(0, 0, 0, 0.45) 75%, transparent 100%);
+    animation: hpMeshPulse 3.8s ease-in-out infinite;
+}
+
+@keyframes hpMeshPulse {
+    0%, 100% { opacity: 0.14; }
+    50% { opacity: 0.26; }
+}
+
+/* Live-Typing Code Overlay Canvas (Strictly Right Half of Face Skin Only) */
+.hp-code-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    clip-path: inset(0 0 0 50%);
+    -webkit-mask-image: radial-gradient(ellipse 20% 24% at 50% 41%, black 60%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
+    mask-image: radial-gradient(ellipse 20% 24% at 50% 41%, black 60%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
+}
+
+/* Gentle Vertical Cyan Scan Beam Sweeping Down the Circular Frame every 4.2s */
+.hp-scan-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -18%;
+    height: 18%;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(56, 189, 248, 0.08) 55%,
+        rgba(56, 189, 248, 0.34) 94%,
+        rgba(186, 230, 253, 0.52) 100%
+    );
+    animation: hpScanSweep 4.2s ease-in-out infinite;
+}
+
+@keyframes hpScanSweep {
+    0% {
+        transform: translateY(0%);
+        opacity: 0;
+    }
+    12% {
+        opacity: 0.85;
+    }
+    82% {
+        opacity: 0.72;
+    }
+    100% {
+        transform: translateY(680%);
+        opacity: 0;
+    }
+}
+
+/* Bottom-Center Status Pill Inside Circle */
+.hp-status-pill {
+    position: absolute;
+    left: 50%;
+    bottom: 6.5%;
+    transform: translateX(-50%);
+    z-index: 5;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    min-width: 0;
-    overflow: hidden;
-}
-
-.ak-console-badge {
-    font-size: 0.62rem;
+    padding: 0.32rem 0.78rem;
+    border-radius: 999px;
+    background: rgba(6, 11, 22, 0.78);
+    border: 1px solid rgba(74, 222, 128, 0.38);
+    color: #e2e8f0;
+    font-size: 0.64rem;
     font-weight: 700;
-    padding: 0.08rem 0.42rem;
-    border-radius: 4px;
-    background: rgba(74, 222, 128, 0.16);
-    border: 1px solid rgba(74, 222, 128, 0.42);
-    color: var(--code-green);
-    flex-shrink: 0;
-    letter-spacing: 0.04em;
-}
-
-.ak-console-badge.is-running {
-    background: rgba(245, 158, 11, 0.16);
-    border-color: rgba(245, 158, 11, 0.45);
-    color: var(--hud-warm-bright);
-}
-
-.ak-console-cmd {
-    color: var(--code-comment);
-    font-size: 0.68rem;
+    letter-spacing: 0.1em;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.ak-console-close {
-    width: 24px;
-    height: 24px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: #94a3b8;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.ak-console-close:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: #f8fafc;
-}
-
-.ak-console-lines {
-    display: flex;
-    flex-direction: column;
-    gap: 0.12rem;
-}
-
-.ak-console-line {
-    color: var(--code-green);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.ak-console-line-muted {
-    color: #cbd5e1;
-}
-
-/* Authentic IDE Bottom Status Bar */
-.ak-terminal-statusbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.42rem 0.95rem;
-    font-size: 0.67rem;
-    color: #94a3b8;
-    background: rgba(15, 20, 36, 0.92);
-    border-top: 1px solid rgba(148, 163, 184, 0.12);
-}
-
-.ak-sb-left,
-.ak-sb-right {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem;
-}
-
-.ak-sb-branch {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.28rem;
-    color: #cbd5e1;
-    font-weight: 600;
-}
-
-.ak-sb-ok {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.28rem;
-    color: #4ade80;
-}
-
-.code-pane {
-    display: none;
-}
-
-.code-pane.active {
-    display: block;
-}
-
-/* Auto-Typing Line Layout inside Backend IDE */
-.ak-code-line {
-    display: flex;
-    align-items: baseline;
-    white-space: pre;
-}
-
-.ak-ln {
-    color: var(--code-accent);
-    user-select: none;
-    width: 1.75rem;
-    text-align: right;
-    margin-right: 1rem;
-    flex-shrink: 0;
-    font-size: 0.76rem;
-    opacity: 0.72;
-}
-
-.ak-code-cursor {
-    display: inline-block;
-    width: 7px;
-    height: 1.1em;
-    background: var(--code-accent);
-    margin-left: 2px;
-    vertical-align: text-bottom;
-    box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.75);
-    animation: akBlink 1s step-end infinite;
-}
-
-.tok-key { color: var(--code-cyan); }
-.tok-str { color: var(--code-green); }
-.tok-num { color: var(--code-amber); }
-.tok-kw  { color: var(--code-purple); }
-.tok-cm  { color: var(--code-comment); font-style: italic; }
-
-/* Under-Terminal Balanced Action Dock */
-.yd-terminal-actions {
-    display: flex;
-    gap: 0.85rem;
-    position: relative;
-    z-index: 4;
-}
-
-.yd-term-action-btn {
-    flex: 1;
-    min-height: 54px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.68rem 1.2rem;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
-}
-
-.yd-term-btn-primary {
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 10px 26px -6px rgba(var(--accent-rgb), 0.52),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.yd-term-btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 32px -6px rgba(var(--accent-rgb), 0.65);
-    filter: brightness(1.06);
-}
-
-.yd-term-btn-glass {
-    background: var(--bg-card);
-    color: var(--text-primary) !important;
-    border: 1px solid var(--border-strong);
     backdrop-filter: blur(12px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.55),
+        0 0 18px rgba(74, 222, 128, 0.22);
 }
 
-.yd-term-btn-glass:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-    color: var(--accent-light) !important;
-    background: rgba(var(--accent-rgb), 0.1);
+.hp-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 9px rgba(74, 222, 128, 0.9);
+    animation: hpStatusBlink 1.8s ease-in-out infinite;
+    flex-shrink: 0;
 }
 
-[data-theme="light"] .yd-term-btn-glass:hover {
-    color: var(--accent) !important;
+@keyframes hpStatusBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.78); }
 }
 
-.run-play-dot {
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: var(--status-ok-bg);
-    border: 1px solid var(--status-ok-border);
-    color: var(--status-ok);
+/* 6 Floating 3D Glassmorphic Tech Badge Chips Around Circle */
+.hp-chip {
+    position: absolute;
+    z-index: 6;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    font-size: 0.85rem;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    gap: 0.44rem;
+    padding: 0.42rem 0.82rem;
+    border-radius: 999px;
+    background: rgba(11, 17, 32, 0.76);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #f1f5f9;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow:
+        0 14px 30px -8px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    user-select: none;
+    transform-style: preserve-3d;
 }
 
-.yd-term-btn-run:hover .run-play-dot {
-    transform: scale(1.08);
-    background: var(--status-ok-bg);
-    border-color: var(--status-ok);
+[data-theme="light"] .hp-chip {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #0f172a;
+    box-shadow:
+        0 14px 28px -10px rgba(15, 23, 42, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.hp-chip-dot {
+    width: 7.5px;
+    height: 7.5px;
+    border-radius: 50%;
+    background: var(--chip-dot, #38bdf8);
+    box-shadow: 0 0 10px var(--chip-dot, #38bdf8);
+    flex-shrink: 0;
+}
+
+.hp-chip-php     { top: 7%;    left: -6%;  animation: hpFloatA 4.6s ease-in-out infinite; }
+.hp-chip-js      { top: 6%;    right: -8%; animation: hpFloatB 5.1s ease-in-out infinite 0.4s; }
+.hp-chip-cs      { top: 45%;   left: -12%; animation: hpFloatC 4.9s ease-in-out infinite 0.8s; }
+.hp-chip-sql     { top: 46%;   right: -11%; animation: hpFloatA 5.4s ease-in-out infinite 0.2s; }
+.hp-chip-laravel { bottom: 8%; left: -7%;  animation: hpFloatB 4.8s ease-in-out infinite 0.6s; }
+.hp-chip-dotnet  { bottom: 7%; right: -6%; animation: hpFloatC 5.2s ease-in-out infinite 1s; }
+
+@keyframes hpFloatA {
+    0%, 100% { transform: translate3d(0, 0, 44px); }
+    50%      { transform: translate3d(0, -7px, 52px); }
+}
+
+@keyframes hpFloatB {
+    0%, 100% { transform: translate3d(0, 0, 38px); }
+    50%      { transform: translate3d(0, 7px, 46px); }
+}
+
+@keyframes hpFloatC {
+    0%, 100% { transform: translate3d(0, 0, 50px); }
+    50%      { transform: translate3d(0, -6px, 58px); }
 }
 
 /* Subtle Desktop Scroll Cue */
@@ -1651,103 +1600,52 @@ a {
     transform: translate(-50%, -2px);
 }
 
-/* View Projects Wrapper & Terminal git log Hover Popup */
-.yd-view-projects-wrap {
-    position: relative;
-    flex: 1;
-    display: flex;
+/* Portrait Responsive Tightening (< 560px) */
+@media (max-width: 991.98px) {
+    .hp-stage {
+        padding: 28px 24px 18px;
+    }
+
+    .hp-chip-cs { left: -7%; }
+    .hp-chip-sql { right: -7%; }
 }
 
-.yd-gitlog-popup {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(100% + 12px);
-    z-index: 40;
-    background: var(--bg-code);
-    border: 1px solid rgba(var(--accent-rgb), 0.45);
-    border-radius: 12px;
-    padding: 0.78rem 0.92rem;
-    box-shadow:
-        0 18px 40px -10px rgba(0, 0, 0, 0.72),
-        0 0 24px rgba(var(--accent-rgb), 0.22);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(10px);
-    pointer-events: none;
-    transition:
-        opacity 0.26s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
-        visibility 0.26s ease;
-}
+@media (max-width: 560px) {
+    .hp-stage {
+        padding: 22px 12px 14px;
+    }
 
-.yd-gitlog-popup::after {
-    content: "";
-    position: absolute;
-    bottom: -6px;
-    left: 50%;
-    width: 11px;
-    height: 11px;
-    background: var(--bg-code);
-    border-right: 1px solid rgba(var(--accent-rgb), 0.45);
-    border-bottom: 1px solid rgba(var(--accent-rgb), 0.45);
-    transform: translateX(-50%) rotate(45deg);
-}
+    .hp-tilt-rig {
+        width: min(300px, 82vw);
+    }
 
-.yd-view-projects-wrap:hover .yd-gitlog-popup,
-.yd-view-projects-wrap:focus-within .yd-gitlog-popup {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-}
+    .hp-ring-2 {
+        inset: -8%;
+    }
 
-.yd-gitlog-header {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.74rem;
-    font-weight: 700;
-    color: #e2e8f0;
-    padding-bottom: 0.45rem;
-    margin-bottom: 0.48rem;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-}
+    .hp-chip {
+        padding: 0.3rem 0.58rem;
+        font-size: 0.64rem;
+        gap: 0.34rem;
+    }
 
-.yd-gitlog-dollar {
-    color: #4ade80;
-}
+    .hp-chip-dot {
+        width: 6px;
+        height: 6px;
+    }
 
-.yd-gitlog-cmd {
-    color: #f8fafc;
-}
+    .hp-chip-php     { top: 4%;    left: -3%; }
+    .hp-chip-js      { top: 3%;    right: -4%; }
+    .hp-chip-cs      { top: 46%;   left: -5%; }
+    .hp-chip-sql     { top: 46%;   right: -5%; }
+    .hp-chip-laravel { bottom: 5%; left: -3%; }
+    .hp-chip-dotnet  { bottom: 5%; right: -3%; }
 
-.yd-gitlog-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.32rem;
-}
-
-.yd-gitlog-item {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    font-size: 0.72rem;
-    line-height: 1.4;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.yd-gitlog-hash {
-    color: #facc15;
-    font-weight: 700;
-    flex-shrink: 0;
-}
-
-.yd-gitlog-msg {
-    color: #cbd5e1;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    .hp-status-pill {
+        font-size: 0.56rem;
+        padding: 0.24rem 0.62rem;
+        bottom: 5.5%;
+    }
 }
 
 /* --------------------------------------------------------------------------
@@ -3695,70 +3593,6 @@ a.ct-out-value:focus-visible {
         font-size: 0.78rem;
     }
 
-    /* Hero right column: complete readable backend IDE + 2-col action bar */
-    .ak-hero-right {
-        gap: 0.75rem;
-    }
-
-    .hero-ide-stage-wrap {
-        padding: 0;
-    }
-
-    .ak-terminal-bar {
-        padding: 0.5rem 0.8rem;
-        gap: 0.45rem;
-    }
-
-    .ak-terminal-filename {
-        padding-right: 0;
-        text-align: center;
-        font-size: 0.7rem;
-    }
-
-    .ak-terminal-statusbar {
-        font-size: 0.62rem;
-        padding: 0.36rem 0.75rem;
-    }
-
-    .ak-terminal-body {
-        padding: 0.85rem 0.9rem;
-        font-size: 0.72rem;
-        line-height: 1.58;
-        min-height: 245px;
-        height: auto;
-        max-height: none;
-        overflow-x: auto;
-    }
-
-    .ak-code-line {
-        white-space: pre;
-    }
-
-    .ak-ln {
-        display: inline-block;
-        width: 1.35rem;
-        margin-right: 0.65rem;
-        font-size: 0.66rem;
-        opacity: 0.55;
-    }
-
-    .yd-terminal-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.65rem;
-    }
-
-    #akReplayCodeBtn {
-        display: inline-flex;
-    }
-
-    .yd-term-action-btn {
-        min-height: 44px;
-        padding: 0.62rem 0.85rem;
-        font-size: 0.78rem;
-        border-radius: 11px;
-    }
-
     /* Cards */
     .testimonial-card {
         padding: 1.25rem;
@@ -3968,11 +3802,6 @@ a.ct-out-value:focus-visible {
         line-height: 1.6;
     }
 
-    .ak-terminal-bar {
-        padding: 0.45rem 0.6rem;
-        gap: 0.4rem;
-    }
-
     .ak-dots {
         gap: 4px;
     }
@@ -3980,38 +3809,6 @@ a.ct-out-value:focus-visible {
     .ak-dot {
         width: 8px;
         height: 8px;
-    }
-
-    .ak-file-tab {
-        padding: 0.24rem 0.48rem;
-        font-size: 0.65rem;
-        gap: 0.26rem;
-    }
-
-    /* Keep full backend IDE readable without cutting off lines */
-    .ak-terminal-body {
-        font-size: 0.68rem;
-        line-height: 1.54;
-        padding: 0.78rem 0.82rem;
-        min-height: 232px;
-    }
-
-    .ak-ide-console {
-        font-size: 0.66rem;
-        padding: 0.48rem 0.75rem;
-    }
-
-    .ak-console-line {
-        white-space: normal;
-    }
-
-    .ak-terminal-filename {
-        padding-right: 0;
-        font-size: 0.68rem;
-    }
-
-    .yd-terminal-actions {
-        margin-top: 0.1rem;
     }
 
     /* Mobile 3D Skills Universe: visible, crisp, readable labels & vertical-scroll safe */
@@ -4156,17 +3953,6 @@ a.ct-out-value:focus-visible {
         padding: 18px 0 28px;
     }
 
-    .ak-terminal-body {
-        font-size: 0.64rem;
-        padding: 0.7rem 0.68rem;
-        min-height: 215px;
-    }
-
-    .yd-term-action-btn {
-        font-size: 0.74rem;
-        padding: 0.58rem 0.7rem;
-    }
-
     .ak-globe-canvas-wrap {
         max-width: min(255px, 82vw);
     }
@@ -4206,16 +3992,6 @@ a.ct-out-value:focus-visible {
 /* ---- Touch devices: WCAG >= 44px tap targets + scroll-safe globe ---- */
 @media (pointer: coarse) {
     .nav-icon-btn {
-        min-width: 44px;
-        min-height: 44px;
-    }
-
-    .ak-file-tab {
-        min-height: 44px;
-        padding: 0.45rem 0.5rem;
-    }
-
-    .ak-console-close {
         min-width: 44px;
         min-height: 44px;
     }
@@ -4311,10 +4087,6 @@ a.ct-out-value:focus-visible {
 
 /* ---- No-hover devices: disable hover-only extras + add crisp :active tap feedback ---- */
 @media (hover: none) {
-    .yd-gitlog-popup {
-        display: none;
-    }
-
     .project-card:hover .project-visual-canvas,
     .ak-skill-group:hover,
     .yd-hud-resume-shell:hover,
@@ -4326,8 +4098,7 @@ a.ct-out-value:focus-visible {
     .yd-hud-resume-btn:active,
     .yd-social-pill:active,
     .skill-tech-btn:active,
-    .btn-accent:active,
-    .yd-term-action-btn:active {
+    .btn-accent:active {
         transform: scale(0.98);
     }
 }
@@ -4345,9 +4116,12 @@ a.ct-out-value:focus-visible {
     .main-navbar,
     .custom-offcanvas,
     .hero-spotlight-layer,
-    .hero-ide-aura,
+    .hero-webgl-canvas,
+    .hp-backlight-halo,
+    .hp-ring,
+    .hp-holo-mesh,
+    .hp-scan-beam,
     .hero-scroll-cue,
-    .yd-terminal-actions,
     .ak-globe-col,
     .filter-nav-wrap,
     .back-to-top-btn,
@@ -4638,23 +4412,27 @@ html.sr-ready .timeline-card.sr-item.sr-visible .timeline-dot {
 
     .ak-globe-glow,
     .ak-role-cursor,
-    .ak-code-cursor,
     .yd-dl-arrow-group,
     .yd-hud-chevrons i,
+    .hp-backlight-halo,
+    .hp-ring,
+    .hp-holo-mesh,
+    .hp-scan-beam,
+    .hp-status-dot,
+    .hp-chip,
     .ct-status-dot,
     .ct-cursor {
         animation: none !important;
     }
 
-    .ak-tilt-stage,
+    .hp-tilt-rig,
     .yd-hud-resume-shell:hover,
     .yd-social-pill:hover,
     .project-card:hover,
     .project-card:hover .project-visual-canvas,
     .skill-tech-btn:hover,
     .btn-accent:hover,
-    .btn-outline-glass:hover,
-    .yd-term-action-btn:hover {
+    .btn-outline-glass:hover {
         transform: none !important;
     }
 

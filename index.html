@@ -155,9 +155,10 @@
              SECTION 1: HERO BANNER (#home) — Modern Atmospheric 3D Engineering Stage
              ================================================================== -->
         <section class="hero-section ak-hero-section" id="home">
+            <canvas class="hero-webgl-canvas" id="heroNetworkCanvas" aria-hidden="true"></canvas>
             <div class="hero-spotlight-layer" aria-hidden="true"></div>
             <div class="container position-relative z-2">
-                <div class="row align-items-lg-stretch g-4 g-xl-5 hero-aligned-row">
+                <div class="row align-items-center g-4 g-xl-5 hero-aligned-row">
                     <!-- Left Column: Editorial Identity, Animated Backend Role, Cyber-HUD Resume & Social Dock -->
                     <div class="col-lg-6 d-flex">
                         <div class="ak-hero-left w-100">
@@ -260,115 +261,75 @@
                         </div>
                     </div>
 
-                    <!-- Right Column: Backend Code IDE Stage + Primary View Projects CTA -->
-                    <div class="col-lg-6 d-flex">
-                        <div class="ak-hero-right w-100 ak-reveal" style="--ak-delay: 0.18s;">
-                            <div class="hero-ide-stage-wrap">
-                                <!-- Subtle Ambient Aura Behind IDE -->
-                                <div class="hero-ide-aura" aria-hidden="true"></div>
+                    <!-- Right Column: Circular 3D Holographic Developer Portrait + Right-Face Live Code Overlay -->
+                    <div class="col-lg-6 d-flex align-items-center justify-content-center">
+                        <div class="hp-stage ak-reveal" id="hpPortraitStage" style="--ak-delay: 0.18s;">
+                            <!-- Pulsing Radial Backlight Halo -->
+                            <div class="hp-backlight-halo" aria-hidden="true"></div>
 
-                                <!-- 3D Perspective Tilt Wrapper -->
-                                <div class="ak-tilt-stage" id="akHeroTiltCard">
-                                    <div class="ak-code-terminal">
-                                        <!-- Authentic Backend IDE Multi-Language Tab Header -->
-                                        <div class="ak-terminal-bar font-mono">
-                                            <div class="ak-dots" aria-hidden="true">
-                                                <span class="ak-dot red"></span>
-                                                <span class="ak-dot yellow"></span>
-                                                <span class="ak-dot green"></span>
-                                            </div>
-                                            <div class="ak-ide-tabs" role="tablist" aria-label="Backend Engineer Code Examples">
-                                                <button type="button" class="ak-file-tab active" id="ideTabCs" data-ide-tab="cs" role="tab" aria-selected="true" aria-controls="akIdePanel" tabindex="0">
-                                                    <i class="bi bi-filetype-cs text-accent" aria-hidden="true"></i>
-                                                    <span>Developer.cs</span>
-                                                </button>
-                                                <button type="button" class="ak-file-tab" id="ideTabPhp" data-ide-tab="php" role="tab" aria-selected="false" aria-controls="akIdePanel" tabindex="-1">
-                                                    <i class="bi bi-filetype-php text-warning" aria-hidden="true"></i>
-                                                    <span>Engineer.php</span>
-                                                </button>
-                                                <button type="button" class="ak-file-tab" id="ideTabSql" data-ide-tab="sql" role="tab" aria-selected="false" aria-controls="akIdePanel" tabindex="-1">
-                                                    <i class="bi bi-filetype-sql text-info" aria-hidden="true"></i>
-                                                    <span>Profile.sql</span>
-                                                </button>
-                                            </div>
-                                            <div class="ak-terminal-meta d-none d-xl-inline-flex">
-                                                <span id="akIdeLangShort">C#</span>
-                                                <span class="opacity-50">•</span>
-                                                <span>UTF-8</span>
-                                            </div>
-                                        </div>
+                            <!-- 3D Tiltable Holographic Portrait Assembly -->
+                            <div class="hp-tilt-rig" id="hpPortraitTilt">
+                                <!-- 3 Thin Rotating Concentric Orbital Rings -->
+                                <div class="hp-ring hp-ring-1" aria-hidden="true"></div>
+                                <div class="hp-ring hp-ring-2" aria-hidden="true"></div>
+                                <div class="hp-ring hp-ring-3" aria-hidden="true"></div>
 
-                                        <!-- Terminal Code Body: Live Auto-Typing Backend Profile -->
-                                        <div class="ak-terminal-body font-mono" id="akIdePanel" role="tabpanel" aria-labelledby="ideTabCs">
-                                            <div class="ak-typed-code" id="akAutoTypeContainer"></div>
-                                        </div>
+                                <!-- Circular Gradient-Bordered Portrait Frame -->
+                                <div class="hp-circle-border">
+                                    <div class="hp-circle-inner" id="hpCircleInner">
+                                        <!-- Real Studio Portrait -->
+                                        <img
+                                            src="assets/images/hero-portrait.jpg"
+                                            alt="Yeasin Arafat — Backend &amp; Full-Stack Software Engineer"
+                                            class="hp-portrait-img"
+                                            id="hpPortraitImg"
+                                            width="440"
+                                            height="440"
+                                            decoding="async"
+                                            fetchpriority="high"
+                                        >
 
-                                        <!-- Interactive Execution Output Console (Revealed on "Run Profile") -->
-                                        <div class="ak-ide-console font-mono" id="akIdeConsole" role="status" aria-live="polite" hidden>
-                                            <div class="ak-console-bar">
-                                                <span class="ak-console-title">
-                                                    <span class="ak-console-badge" id="akConsoleBadge">200 OK</span>
-                                                    <span class="ak-console-cmd" id="akConsoleCmd">$ dotnet run --configuration Release</span>
-                                                </span>
-                                                <button type="button" class="ak-console-close" id="akConsoleCloseBtn" aria-label="Close console output">
-                                                    <i class="bi bi-x" aria-hidden="true"></i>
-                                                </button>
-                                            </div>
-                                            <div class="ak-console-lines">
-                                                <div class="ak-console-line" id="akConsoleLine1"></div>
-                                                <div class="ak-console-line ak-console-line-muted" id="akConsoleLine2"></div>
-                                            </div>
-                                        </div>
+                                        <!-- Subtle Pulsing Holographic Face Mesh (Masked to Face Oval) -->
+                                        <div class="hp-holo-mesh" aria-hidden="true"></div>
 
-                                        <!-- Authentic IDE Bottom Status Bar -->
-                                        <div class="ak-terminal-statusbar font-mono">
-                                            <div class="ak-sb-left">
-                                                <span class="ak-sb-branch"><i class="bi bi-git" aria-hidden="true"></i> main</span>
-                                                <span class="ak-sb-ok"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> 0 errors</span>
-                                            </div>
-                                            <div class="ak-sb-right">
-                                                <span id="akIdeLangFull">C# (.NET 8)</span>
-                                                <span class="d-none d-sm-inline opacity-50">•</span>
-                                                <span class="d-none d-sm-inline text-accent">Ready</span>
-                                            </div>
+                                        <!-- Live-Typing Code Overlay (Strictly Right Half of Face Skin Only) -->
+                                        <canvas class="hp-code-canvas" id="hpCodeCanvas" aria-hidden="true"></canvas>
+
+                                        <!-- Gentle Vertical Cyan Scan Beam (4.2s Sweep) -->
+                                        <div class="hp-scan-beam" aria-hidden="true"></div>
+
+                                        <!-- Bottom-Center Active Status Pill -->
+                                        <div class="hp-status-pill font-mono" role="status">
+                                            <span class="hp-status-dot" aria-hidden="true"></span>
+                                            <span>FULL-STACK · ACTIVE</span>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <!-- Balanced Under-IDE Controls (Sleek Terminal Replay + Accent View Projects with git log popup) -->
-                            <div class="yd-terminal-actions">
-                                <button type="button" class="yd-term-action-btn yd-term-btn-glass yd-term-btn-run font-mono" id="akReplayCodeBtn" title="Replay live typing animation">
-                                    <span class="run-play-dot" aria-hidden="true"><i class="bi bi-play-fill"></i></span>
-                                    <span>Run Profile</span>
-                                </button>
-                                <div class="yd-view-projects-wrap">
-                                    <!-- Terminal git log Hover Popup Card -->
-                                    <div class="yd-gitlog-popup font-mono" id="heroGitLogPopup" role="tooltip">
-                                        <div class="yd-gitlog-header">
-                                            <span class="yd-gitlog-dollar">$</span>
-                                            <span class="yd-gitlog-cmd">git log --oneline -3</span>
-                                        </div>
-                                        <div class="yd-gitlog-list" id="heroGitLogList">
-                                            <div class="yd-gitlog-item">
-                                                <span class="yd-gitlog-hash">a3f9c1</span>
-                                                <span class="yd-gitlog-msg">feat: E-commerce REST API</span>
-                                            </div>
-                                            <div class="yd-gitlog-item">
-                                                <span class="yd-gitlog-hash">7be204</span>
-                                                <span class="yd-gitlog-msg">feat: HR &amp; Payroll System</span>
-                                            </div>
-                                            <div class="yd-gitlog-item">
-                                                <span class="yd-gitlog-hash">1c88de</span>
-                                                <span class="yd-gitlog-msg">fix: Inventory query 4× faster</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <a href="#projects" class="yd-term-action-btn yd-term-btn-primary font-mono w-100" id="heroViewProjectsBtn">
-                                        <i class="bi bi-code-square" aria-hidden="true"></i>
-                                        <span>View Projects</span>
-                                        <i class="bi bi-arrow-right-short fs-5" aria-hidden="true"></i>
-                                    </a>
+                                <!-- 6 Floating 3D Glassmorphic Tech Badge Chips -->
+                                <div class="hp-chip hp-chip-php font-mono" aria-hidden="true">
+                                    <span class="hp-chip-dot" style="--chip-dot: #818cf8;"></span>
+                                    <span>PHP</span>
+                                </div>
+                                <div class="hp-chip hp-chip-js font-mono" aria-hidden="true">
+                                    <span class="hp-chip-dot" style="--chip-dot: #facc15;"></span>
+                                    <span>JavaScript</span>
+                                </div>
+                                <div class="hp-chip hp-chip-cs font-mono" aria-hidden="true">
+                                    <span class="hp-chip-dot" style="--chip-dot: #a78bfa;"></span>
+                                    <span>C#</span>
+                                </div>
+                                <div class="hp-chip hp-chip-sql font-mono" aria-hidden="true">
+                                    <span class="hp-chip-dot" style="--chip-dot: #38bdf8;"></span>
+                                    <span>SQL</span>
+                                </div>
+                                <div class="hp-chip hp-chip-laravel font-mono" aria-hidden="true">
+                                    <span class="hp-chip-dot" style="--chip-dot: #fb7185;"></span>
+                                    <span>Laravel</span>
+                                </div>
+                                <div class="hp-chip hp-chip-dotnet font-mono" aria-hidden="true">
+                                    <span class="hp-chip-dot" style="--chip-dot: #4ade80;"></span>
+                                    <span>.NET</span>
                                 </div>
                             </div>
                         </div>
