@@ -2409,438 +2409,809 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   17. SECTION 10: CONTACT SECTION — UBUNTU BASH TERMINAL & FORM
+   17. SECTION 10: GET IN TOUCH — GLASSMORPHIC UBUNTU BASH TERMINAL + NETWORK 3D
    -------------------------------------------------------------------------- */
-.contact-header-tag {
-    font-size: 0.92rem;
-    font-weight: 800;
-    padding: 0.55rem 1.25rem;
-    letter-spacing: 0.08em;
-}
+.ct-section {
+    --ct-bg: #060b16;
+    --ct-font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --ct-font-mono: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --ct-text-primary: #f1f5f9;
+    --ct-text-bright: #f8fafc;
+    --ct-text-muted: #94a3b8;
+    --ct-glass-bg: rgba(11, 17, 32, 0.72);
+    --ct-header-bg: rgba(19, 24, 42, 0.85);
+    --ct-divider: rgba(148, 163, 184, 0.16);
+    --ct-green: #4ade80;
+    --ct-cyan: #38bdf8;
+    --ct-colon: #cbd5e1;
 
-.contact-header-title {
-    font-size: clamp(2.25rem, 4.5vw, 3.35rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-}
-
-.contact-compact-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr);
-    align-items: start;
-    gap: 2.5rem;
+    position: relative;
+    min-height: 100vh;
     width: 100%;
-    max-width: 100%;
-    margin: 0;
-}
-
-.contact-bash-col,
-.contact-form-col {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-}
-
-@media (max-width: 991.98px) {
-    .contact-compact-grid {
-        grid-template-columns: 1fr;
-        gap: 1.75rem;
-    }
-}
-
-.contact-form-card {
-    padding: 1.6rem 1.85rem;
-    border-radius: 16px;
-    border: 1px solid transparent;
-    background:
-        linear-gradient(var(--bg-card-solid), var(--bg-card-solid)) padding-box,
-        linear-gradient(135deg, rgba(var(--accent-rgb), 0.55), rgba(148, 163, 184, 0.14), rgba(var(--accent-secondary-rgb), 0.45)) border-box;
-    box-shadow:
-        0 20px 44px -14px rgba(0, 0, 0, 0.52),
-        0 0 28px rgba(var(--accent-rgb), 0.08);
-}
-
-.contact-form-card:hover {
-    transform: none;
-    box-shadow:
-        0 24px 50px -14px rgba(0, 0, 0, 0.58),
-        0 0 34px rgba(var(--accent-rgb), 0.14);
-}
-
-.contact-form-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding-bottom: 1rem;
-    margin-bottom: 1.15rem;
-    border-bottom: 1px solid var(--border-color);
+    justify-content: center;
+    padding: clamp(72px, 9vh, 112px) 20px;
+    background: var(--ct-bg);
+    color: var(--ct-text-primary);
+    font-family: var(--ct-font-ui);
+    overflow: hidden;
+    isolation: isolate;
 }
 
-.contact-form-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: rgba(var(--accent-rgb), 0.14);
-    border: 1px solid rgba(var(--accent-rgb), 0.32);
-    color: var(--accent-ink);
+/* Fullscreen Three.js Network 3D Canvas scoped cleanly behind #contact */
+.ct-webgl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Ambient radial vignette */
+.ct-ambient-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at 50% 45%,
+        rgba(99, 102, 241, 0.14) 0%,
+        rgba(15, 23, 42, 0.35) 45%,
+        rgba(4, 7, 15, 0.86) 100%
+    );
+}
+
+/* Subtle horizontal scanlines */
+.ct-scanline-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.12;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 1px,
+        transparent 1px,
+        transparent 4px
+    );
+}
+
+.ct-stage-inner {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+/* Header: Status Pill + Heading */
+.ct-header-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.95rem;
+}
+
+.ct-status-pill {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    font-size: 0.95rem;
+    gap: 0.55rem;
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    color: var(--ct-green);
+    font-family: var(--ct-font-mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+}
+
+.ct-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ct-green);
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.85);
+    animation: ctStatusPulse 2.2s ease-in-out infinite;
     flex-shrink: 0;
 }
 
-.contact-endpoint-pill {
-    font-size: 0.66rem;
-    font-weight: 600;
-    padding: 0.22rem 0.58rem;
-    border-radius: 99px;
-    background: rgba(var(--accent-rgb), 0.12);
-    border: 1px solid rgba(var(--accent-rgb), 0.28);
-    color: var(--accent-ink);
-    letter-spacing: 0.03em;
-    white-space: nowrap;
+@keyframes ctStatusPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.55;
+        transform: scale(0.82);
+    }
 }
 
-.contact-field-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.38rem;
-    font-size: 0.77rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 0.42rem;
-    letter-spacing: 0.01em;
+.ct-heading {
+    margin: 0;
+    font-family: var(--ct-font-ui);
+    font-size: clamp(2.25rem, 5.2vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    color: var(--ct-text-primary);
 }
 
-.contact-field-label i {
-    color: var(--accent-ink);
-    font-size: 0.82rem;
-    opacity: 0.9;
+.ct-heading-accent {
+    background: linear-gradient(135deg, #60a5fa 0%, #818cf8 50%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 24px rgba(129, 140, 248, 0.45));
 }
 
-.contact-submit-btn {
-    padding: 0.76rem 1.3rem;
-    border-radius: 11px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-}
-
-.ubuntu-terminal-card {
+/* 3D Perspective Stage & Gradient Border Frame */
+.ct-terminal-stage {
     width: 100%;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid transparent;
-    background:
-        linear-gradient(var(--bg-code), var(--bg-code)) padding-box,
-        linear-gradient(135deg, rgba(var(--accent-rgb), 0.55), rgba(233, 84, 32, 0.28), rgba(var(--accent-secondary-rgb), 0.45)) border-box;
+    max-width: 760px;
+    perspective: 1100px;
+}
+
+.ct-terminal-border {
+    width: 100%;
+    padding: 1.5px;
+    border-radius: 18px;
+    background: linear-gradient(
+        135deg,
+        rgba(96, 165, 250, 0.55) 0%,
+        rgba(167, 139, 250, 0.25) 35%,
+        rgba(74, 222, 128, 0.28) 68%,
+        rgba(56, 189, 248, 0.55) 100%
+    );
     box-shadow:
-        0 20px 44px -14px rgba(0, 0, 0, 0.58),
-        0 0 28px rgba(var(--accent-rgb), 0.12);
-    transition: var(--transition-base);
+        0 28px 70px -16px rgba(0, 0, 0, 0.78),
+        0 0 42px -10px rgba(99, 102, 241, 0.25);
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.ct-terminal-border.is-pulsing {
+    box-shadow:
+        0 28px 72px -14px rgba(0, 0, 0, 0.82),
+        0 0 58px -4px rgba(56, 189, 248, 0.42);
+}
+
+.ct-terminal-card {
+    position: relative;
+    width: 100%;
+    border-radius: 16.5px;
+    overflow: hidden;
+    background: var(--ct-glass-bg);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    font-family: var(--ct-font-mono);
     contain: layout style;
 }
 
-.ubuntu-terminal-card:hover {
-    box-shadow:
-        0 24px 52px -12px rgba(0, 0, 0, 0.65),
-        0 0 34px rgba(var(--accent-rgb), 0.2);
+/* Soft radial cursor glare inside glass card */
+.ct-card-glare {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        460px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(99, 102, 241, 0.12) 0%,
+        transparent 68%
+    );
+    transition: opacity 0.28s ease;
 }
 
-.ubuntu-terminal-header {
-    background: linear-gradient(90deg, rgba(44, 0, 30, 0.95) 0%, rgba(28, 20, 38, 0.96) 55%, rgba(20, 23, 36, 0.98) 100%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 0.68rem 1rem;
+.ct-terminal-card.has-glare .ct-card-glare {
+    opacity: 1;
+}
+
+/* Terminal Header */
+.ct-terminal-header {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    padding: 0.85rem 1.2rem;
+    background: var(--ct-header-bg);
+    border-bottom: 1px solid var(--ct-divider);
 }
 
-.ubuntu-window-dots {
+.ct-window-dots {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.5rem;
+    flex-shrink: 0;
 }
 
-.u-dot {
-    width: 10px;
-    height: 10px;
+.ct-dot {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
+    cursor: pointer;
     display: inline-block;
+    transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
 }
-.u-dot.u-close { background: #e95420; }
-.u-dot.u-min   { background: #f59e0b; }
-.u-dot.u-max   { background: #22c55e; }
 
-.ubuntu-terminal-title {
+.ct-dot:hover {
+    transform: scale(1.18);
+    filter: brightness(1.12);
+}
+
+.ct-dot:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.ct-dot-red {
+    background: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
+}
+
+.ct-dot-yellow {
+    background: #eab308;
+    box-shadow: 0 0 8px rgba(234, 179, 8, 0.45);
+}
+
+.ct-dot-green {
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+}
+
+.ct-terminal-title {
     flex: 1;
     min-width: 0;
-    font-size: 0.75rem;
-    color: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
     font-weight: 600;
+    color: var(--ct-text-primary);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.ubuntu-terminal-tag {
-    font-size: 0.62rem;
+.ct-title-icon {
+    width: 15px;
+    height: 15px;
+    color: var(--ct-cyan);
+    flex-shrink: 0;
+}
+
+.ct-header-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+}
+
+.ct-dhaka-clock {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--ct-text-muted);
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ct-bash-badge {
+    font-size: 0.68rem;
     font-weight: 700;
-    padding: 0.14rem 0.48rem;
-    border-radius: 99px;
-    background: rgba(233, 84, 32, 0.18);
-    border: 1px solid rgba(233, 84, 32, 0.42);
-    color: #ff8a5c;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    color: #fb923c;
+    background: rgba(249, 115, 22, 0.12);
+    border: 1px solid rgba(251, 146, 60, 0.45);
+    line-height: 1.25;
 }
 
-.ubuntu-terminal-body {
-    padding: 0.65rem 1.05rem 0.85rem;
-    font-size: 0.8rem;
-    line-height: 1.5;
-    color: #e2e8f0;
-}
-
-.ubuntu-cmd-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-}
-
-.ubuntu-cmd-block {
-    padding: 0.62rem 0.55rem 0.62rem 0.72rem;
-    border-radius: 0;
-    background: transparent;
-    border: none;
-    border-left: 2px solid transparent;
-    border-bottom: 1px dashed rgba(148, 163, 184, 0.13);
-    transition: border-color 0.22s ease, background-color 0.22s ease, opacity 0.3s ease;
-}
-
-.ubuntu-cmd-block:last-child {
-    border-bottom: none;
-    padding-bottom: 0.45rem;
-}
-
-.ubuntu-cmd-block.u-anim-hidden {
-    opacity: 0.85;
-    transform: translateY(0);
-}
-
-.ubuntu-cmd-block.u-anim-active {
+/* Terminal Body & Minimize Collapse */
+.ct-terminal-body {
+    position: relative;
+    z-index: 1;
+    padding: 0.65rem 1.35rem 1.05rem;
+    transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, padding 0.3s ease;
+    max-height: 920px;
     opacity: 1;
-    transform: translateY(0);
+    overflow: hidden;
 }
 
-.ubuntu-output-line.u-out-hidden {
+.ct-terminal-card.is-minimized .ct-terminal-body {
+    max-height: 0;
     opacity: 0;
-    transform: translateY(4px);
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
-.ubuntu-output-line.u-out-visible {
+/* Individual Command Rows */
+.ct-cmd-row {
+    padding: 0.95rem 0.65rem;
+    border-bottom: 1px dashed var(--ct-divider);
+    border-radius: 10px;
+    transition: background-color 0.2s ease, opacity 0.28s ease;
+}
+
+.ct-cmd-row:last-child {
+    border-bottom: none;
+}
+
+.ct-cmd-row:hover {
+    background: rgba(148, 163, 184, 0.05);
+}
+
+.ct-cmd-row.ct-row-pending {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ct-cmd-row.ct-row-typing,
+.ct-cmd-row.ct-row-done {
     opacity: 1;
-    transform: translateY(0);
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: auto;
 }
 
-.u-typing-cursor {
+/* Prompt Line */
+.ct-prompt-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin-bottom: 0.48rem;
+}
+
+.ct-p-user {
+    color: var(--ct-green);
+    font-weight: 700;
+}
+
+.ct-p-colon {
+    color: var(--ct-colon);
+    margin: 0 1px;
+}
+
+.ct-p-path {
+    color: var(--ct-cyan);
+    font-weight: 600;
+}
+
+.ct-p-dollar {
+    color: var(--ct-text-bright);
+    margin: 0 0.5rem 0 0.18rem;
+    font-weight: 600;
+}
+
+.ct-p-cmd {
+    color: var(--ct-text-bright);
+    font-weight: 500;
+}
+
+.ct-cursor {
     display: inline-block;
-    width: 7px;
-    height: 14px;
-    background: var(--code-green);
+    width: 8px;
+    height: 15px;
     margin-left: 4px;
-    vertical-align: middle;
-    animation: uBlinkCursor 0.85s steps(1) infinite;
+    vertical-align: -2px;
+    background: var(--ct-cyan);
+    border-radius: 1.5px;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    animation: ctCursorBlink 0.78s steps(1) infinite;
 }
 
-@keyframes uBlinkCursor {
+@keyframes ctCursorBlink {
     0%, 50% { opacity: 1; }
     51%, 100% { opacity: 0; }
 }
 
-.ubuntu-cmd-block:hover {
-    background: rgba(var(--accent-rgb), 0.08);
-    border-left-color: var(--code-accent);
-    border-radius: 6px;
-}
-
-.ubuntu-prompt-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    font-size: 0.73rem;
-    margin-bottom: 0.28rem;
-}
-
-.u-user {
-    color: var(--code-green);
-    font-weight: 700;
-}
-
-.u-colon {
-    color: var(--code-comment);
-    margin: 0 1px;
-}
-
-.u-path {
-    color: var(--code-cyan);
-    font-weight: 600;
-}
-
-.u-dollar {
-    color: var(--code-comment);
-    margin-left: 2px;
-    margin-right: 0.42rem;
-}
-
-.u-cmd {
-    color: #e2e8f0;
-    font-weight: 500;
-}
-
-.ubuntu-output-line {
+/* Output Line */
+.ct-output-line {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 0.65rem;
-    padding-left: 0.15rem;
+    padding-left: 0.2rem;
+    transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ubuntu-output-line::before {
-    content: "↳";
-    color: rgba(148, 163, 184, 0.6);
-    font-size: 0.8rem;
-    margin-right: -0.2rem;
+.ct-output-line.ct-out-hidden {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+.ct-output-line.ct-out-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ct-out-arrow {
+    color: var(--ct-text-muted);
+    font-size: 0.92rem;
+    line-height: 1;
     flex-shrink: 0;
+    user-select: none;
 }
 
-.u-link,
-.u-text-val {
+.ct-out-value {
     flex: 1;
+    min-width: 0;
     display: inline-flex;
     align-items: center;
-    gap: 0.48rem;
-    color: #f8fafc;
+    gap: 0.58rem;
+    color: var(--ct-text-bright);
+    font-size: 0.9rem;
     font-weight: 600;
-    font-size: 0.82rem;
     text-decoration: none;
-    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    transition: color 0.18s ease;
 }
 
-.u-link:hover {
-    color: var(--code-accent);
+a.ct-out-value:hover {
+    color: #93c5fd;
 }
 
-.u-action-btn {
+a.ct-out-value:focus-visible {
+    outline: 2px solid var(--ct-cyan);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+.ct-row-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.ct-icon-email    { color: #818cf8; }
+.ct-icon-whatsapp { color: #22c55e; }
+.ct-icon-github   { color: #c7d2fe; }
+.ct-icon-linkedin { color: #38bdf8; }
+.ct-icon-location { color: #fb7185; }
+
+/* Action Buttons (copy / chat / open) */
+.ct-action-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.28rem;
-    padding: 0.22rem 0.62rem;
-    border-radius: 99px;
-    font-size: 0.66rem;
+    justify-content: center;
+    gap: 0.36rem;
+    padding: 0.34rem 0.78rem;
+    border-radius: 8px;
+    font-family: var(--ct-font-mono);
+    font-size: 0.73rem;
     font-weight: 600;
-    line-height: 1.2;
-    background: rgba(165, 180, 252, 0.14);
-    border: 1px solid rgba(165, 180, 252, 0.34);
-    color: var(--code-accent);
-    cursor: pointer;
+    line-height: 1.25;
+    color: #cbd5e1;
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     text-decoration: none;
+    cursor: pointer;
     flex-shrink: 0;
-    transition: all 0.2s ease;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
 }
 
-.u-action-btn:hover {
-    background: var(--accent);
-    border-color: var(--accent);
+.ct-action-btn:hover {
     color: #ffffff;
+    background: rgba(99, 102, 241, 0.22);
+    border-color: rgba(129, 140, 248, 0.8);
+    transform: translateY(-1px);
 }
 
-.u-action-btn.is-copied {
-    background: rgba(34, 197, 94, 0.2) !important;
-    border-color: rgba(34, 197, 94, 0.55) !important;
+.ct-action-btn:focus-visible {
+    outline: 2px solid var(--ct-cyan);
+    outline-offset: 2px;
+}
+
+.ct-action-btn.is-copied {
     color: #4ade80 !important;
+    background: rgba(34, 197, 94, 0.16) !important;
+    border-color: rgba(74, 222, 128, 0.7) !important;
 }
 
-.custom-form-control {
-    background: rgba(255, 255, 255, 0.03) !important;
-    border: 1px solid rgba(148, 163, 184, 0.2) !important;
-    color: var(--text-primary) !important;
-    border-radius: 10px;
-    padding: 0.68rem 0.92rem;
-    font-size: 0.9rem;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22);
-    transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+.ct-btn-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
 }
 
-[data-theme="light"] .custom-form-control {
-    background: #f8fafc !important;
-    border-color: rgba(15, 23, 42, 0.15) !important;
-    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
-}
-
-.custom-form-control:hover {
-    border-color: rgba(var(--accent-rgb), 0.42) !important;
-}
-
-.custom-form-control::placeholder {
-    color: var(--text-muted);
-}
-
-.custom-form-control:focus {
-    background: rgba(var(--accent-rgb), 0.04) !important;
-    border-color: var(--accent) !important;
-    box-shadow:
-        0 0 0 3px rgba(var(--accent-rgb), 0.18),
-        inset 0 1px 4px rgba(0, 0, 0, 0.16) !important;
-}
-
-.custom-form-control.is-invalid {
-    border-color: var(--status-error) !important;
-    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.16) !important;
-}
-
-.custom-form-control.is-valid {
-    border-color: var(--status-ok) !important;
-}
-
-#portfolioContactForm .invalid-feedback {
-    font-size: 0.76rem;
-    color: var(--status-error);
-    margin-top: 0.3rem;
-    font-weight: 500;
-}
-
-/* Honest Static-Mode Email Ready Panel */
-.contact-ready-panel {
-    background: rgba(var(--accent-rgb), 0.08);
-    border: 1px solid rgba(var(--accent-rgb), 0.32);
-}
-
-.contact-ready-title {
-    color: var(--text-primary);
-    font-size: 0.92rem;
-}
-
-.contact-ready-title i {
-    color: var(--accent-ink);
-}
-
-.contact-ready-badge {
-    font-size: 0.66rem;
+/* Location Badge (LOCAL) */
+.ct-local-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.26rem 0.68rem;
+    border-radius: 999px;
+    font-family: var(--ct-font-mono);
+    font-size: 0.68rem;
     font-weight: 700;
-    padding: 0.2rem 0.55rem;
-    border-radius: 99px;
-    background: rgba(var(--accent-rgb), 0.16);
-    border: 1px solid rgba(var(--accent-rgb), 0.35);
-    color: var(--accent-ink);
+    letter-spacing: 0.08em;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    flex-shrink: 0;
+}
+
+/* Sleek Bottom-Center Floating Toast Notification */
+.ct-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(18px);
+    z-index: 1120;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.68rem 1.15rem;
+    border-radius: 999px;
+    background: rgba(11, 17, 32, 0.92);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #f1f5f9;
+    font-family: "JetBrains Mono", "Fira Code", "SFMono-Regular", Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 500;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow:
+        0 18px 40px -10px rgba(0, 0, 0, 0.75),
+        0 0 24px -6px rgba(74, 222, 128, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    max-width: calc(100vw - 32px);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
+}
+
+.ct-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.ct-toast-icon {
+    width: 15px;
+    height: 15px;
+    color: #4ade80;
+    flex-shrink: 0;
+}
+
+/* Responsive Breakpoints for Contact Terminal */
+@media (max-width: 767.98px) {
+    .ct-section {
+        min-height: auto;
+        padding: 64px 16px;
+    }
+
+    .ct-terminal-header {
+        padding: 0.75rem 0.95rem;
+    }
+
+    .ct-terminal-body {
+        padding: 0.5rem 0.95rem 0.85rem;
+    }
+
+    .ct-cmd-row {
+        padding: 0.82rem 0.35rem;
+    }
+
+    .ct-prompt-line {
+        font-size: 0.76rem;
+    }
+
+    .ct-out-value {
+        font-size: 0.82rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .ct-dhaka-clock {
+        display: none;
+    }
+
+    .ct-terminal-title {
+        font-size: 0.74rem;
+    }
+}
+
+@media (max-width: 520px) {
+    .ct-output-line {
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+    }
+
+    .ct-out-value {
+        flex: 1 1 calc(100% - 26px);
+    }
+
+    .ct-action-btn,
+    .ct-local-badge {
+        margin-left: 1.55rem;
+    }
+}
+
+@media (max-width: 389.98px) {
+    .ct-p-path {
+        display: none;
+    }
+
+    .ct-terminal-title {
+        font-size: 0.69rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .ct-action-btn {
+        min-height: 40px;
+        padding: 0.42rem 0.9rem;
+    }
+
+    .ct-out-value {
+        min-height: 36px;
+    }
+}
+
+/* ---- Daylight Clean Theme Adaptation for #contact & Terminal Toast ---- */
+[data-theme="light"] .ct-section {
+    --ct-bg: #eef2f9;
+    --ct-text-primary: #0f172a;
+    --ct-text-bright: #0f172a;
+    --ct-text-muted: #475569;
+    --ct-glass-bg: rgba(255, 255, 255, 0.78);
+    --ct-header-bg: rgba(241, 245, 249, 0.9);
+    --ct-divider: rgba(15, 23, 42, 0.12);
+    --ct-green: #15803d;
+    --ct-cyan: #0284c7;
+    --ct-colon: #64748b;
+}
+
+[data-theme="light"] .ct-ambient-overlay {
+    background: radial-gradient(
+        circle at 50% 45%,
+        rgba(79, 70, 229, 0.08) 0%,
+        rgba(226, 232, 240, 0.25) 48%,
+        rgba(241, 245, 249, 0.85) 100%
+    );
+}
+
+[data-theme="light"] .ct-scanline-overlay {
+    opacity: 0.16;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.08) 0px,
+        rgba(15, 23, 42, 0.08) 1px,
+        transparent 1px,
+        transparent 4px
+    );
+}
+
+[data-theme="light"] .ct-status-pill {
+    background: rgba(255, 255, 255, 0.84);
+    border-color: rgba(21, 128, 61, 0.3);
+    color: #15803d;
+    box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="light"] .ct-status-dot {
+    background: #16a34a;
+    box-shadow: 0 0 8px rgba(22, 163, 74, 0.55);
+}
+
+[data-theme="light"] .ct-heading-accent {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 52%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(79, 70, 229, 0.22));
+}
+
+[data-theme="light"] .ct-terminal-border {
+    background: linear-gradient(
+        135deg,
+        rgba(59, 130, 246, 0.55) 0%,
+        rgba(124, 58, 237, 0.3) 35%,
+        rgba(16, 185, 129, 0.35) 68%,
+        rgba(14, 165, 233, 0.55) 100%
+    );
+    box-shadow:
+        0 24px 60px -16px rgba(15, 23, 42, 0.16),
+        0 0 36px -10px rgba(79, 70, 229, 0.14);
+}
+
+[data-theme="light"] .ct-terminal-border.is-pulsing {
+    box-shadow:
+        0 24px 64px -14px rgba(15, 23, 42, 0.2),
+        0 0 46px -4px rgba(37, 99, 235, 0.32);
+}
+
+[data-theme="light"] .ct-card-glare {
+    background: radial-gradient(
+        460px circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(79, 70, 229, 0.09) 0%,
+        transparent 68%
+    );
+}
+
+[data-theme="light"] .ct-bash-badge {
+    color: #c2410c;
+    background: rgba(234, 88, 12, 0.1);
+    border-color: rgba(234, 88, 12, 0.34);
+}
+
+[data-theme="light"] .ct-cmd-row:hover {
+    background: rgba(79, 70, 229, 0.045);
+}
+
+[data-theme="light"] .ct-cursor {
+    box-shadow: 0 0 8px rgba(2, 132, 199, 0.45);
+}
+
+[data-theme="light"] a.ct-out-value:hover {
+    color: #4338ca;
+}
+
+[data-theme="light"] .ct-icon-email    { color: #4f46e5; }
+[data-theme="light"] .ct-icon-whatsapp { color: #16a34a; }
+[data-theme="light"] .ct-icon-github   { color: #1e293b; }
+[data-theme="light"] .ct-icon-linkedin { color: #0284c7; }
+[data-theme="light"] .ct-icon-location { color: #e11d48; }
+
+[data-theme="light"] .ct-action-btn {
+    color: #334155;
+    background: rgba(241, 245, 249, 0.92);
+    border-color: rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="light"] .ct-action-btn:hover {
+    color: #ffffff;
+    background: #4f46e5;
+    border-color: #4338ca;
+}
+
+[data-theme="light"] .ct-action-btn.is-copied {
+    color: #15803d !important;
+    background: rgba(22, 163, 74, 0.12) !important;
+    border-color: rgba(21, 128, 61, 0.45) !important;
+}
+
+[data-theme="light"] .ct-local-badge {
+    color: #1d4ed8;
+    background: rgba(59, 130, 246, 0.1);
+    border-color: rgba(37, 99, 235, 0.28);
+}
+
+[data-theme="light"] .ct-toast {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(21, 128, 61, 0.42);
+    color: #0f172a;
+    box-shadow:
+        0 16px 36px -10px rgba(15, 23, 42, 0.18),
+        0 0 20px -6px rgba(21, 128, 61, 0.18);
+}
+
+[data-theme="light"] .ct-toast-icon {
+    color: #15803d;
 }
 
 /* --------------------------------------------------------------------------
@@ -3109,15 +3480,6 @@ a {
 @media (max-width: 991.98px) {
     .section-padding {
         padding: 72px 0;
-    }
-
-    .contact-compact-grid {
-        grid-template-columns: 1fr;
-        gap: 1.75rem;
-    }
-
-    .custom-form-control {
-        font-size: 16px; /* prevents iOS/Android focus zoom on tablets too */
     }
 }
 
@@ -3400,44 +3762,6 @@ a {
     /* Cards */
     .testimonial-card {
         padding: 1.25rem;
-    }
-
-    /* Contact */
-    .custom-form-control {
-        padding: 0.65rem 0.85rem;
-    }
-
-    .contact-form-card {
-        padding: 1.25rem;
-    }
-
-    .contact-form-header {
-        padding-bottom: 0.85rem;
-        margin-bottom: 1rem;
-    }
-
-    .ubuntu-terminal-header {
-        padding: 0.58rem 0.85rem;
-        gap: 0.5rem;
-    }
-
-    .ubuntu-terminal-body {
-        font-size: 0.74rem;
-        padding: 0.5rem 0.85rem 0.7rem;
-    }
-
-    .ubuntu-cmd-block {
-        padding: 0.55rem 0.4rem 0.55rem 0.55rem;
-    }
-
-    .ubuntu-prompt-line {
-        font-size: 0.69rem;
-        margin-bottom: 0.22rem;
-    }
-
-    .u-link,
-    .u-text-val {
-        font-size: 0.76rem;
     }
 
     /* Projects */
@@ -3791,19 +4115,6 @@ a {
         padding: 1.1rem;
     }
 
-    .contact-form-card {
-        padding: 1.15rem;
-    }
-
-    .contact-endpoint-pill {
-        font-size: 0.6rem;
-        padding: 0.18rem 0.48rem;
-    }
-
-    .contact-header-title {
-        font-size: clamp(1.6rem, 8vw, 2.25rem);
-    }
-
     /* Footer */
     .ashik-footer-brand {
         font-size: 1.35rem;
@@ -3890,23 +4201,6 @@ a {
     .project-body .btn-outline-glass {
         font-size: 0.78rem;
     }
-
-    /* Contact terminal: drop the path so commands fit */
-    .u-path {
-        display: none;
-    }
-
-    .ubuntu-terminal-title {
-        font-size: 0.68rem;
-    }
-
-    .ubuntu-output-line {
-        flex-wrap: wrap;
-    }
-
-    .u-action-btn {
-        font-size: 0.64rem;
-    }
 }
 
 /* ---- Touch devices: WCAG >= 44px tap targets + scroll-safe globe ---- */
@@ -3928,19 +4222,6 @@ a {
 
     .skill-tech-btn,
     .filter-tab-btn {
-        min-height: 44px;
-    }
-
-    .u-action-btn {
-        min-height: 44px;
-        min-width: 44px;
-        padding: 0.45rem 0.85rem;
-        justify-content: center;
-    }
-
-    .u-link {
-        display: inline-flex;
-        align-items: center;
         min-height: 44px;
     }
 
@@ -4071,6 +4352,10 @@ a {
     .filter-nav-wrap,
     .back-to-top-btn,
     .toast-notification,
+    .ct-toast,
+    .ct-webgl-canvas,
+    .ct-ambient-overlay,
+    .ct-scanline-overlay,
     .cmd-palette-backdrop {
         display: none !important;
     }
@@ -4356,7 +4641,8 @@ html.sr-ready .timeline-card.sr-item.sr-visible .timeline-dot {
     .ak-code-cursor,
     .yd-dl-arrow-group,
     .yd-hud-chevrons i,
-    .u-typing-cursor {
+    .ct-status-dot,
+    .ct-cursor {
         animation: none !important;
     }
 

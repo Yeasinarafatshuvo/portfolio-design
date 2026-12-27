@@ -41,6 +41,11 @@ $(function () {
         $('[data-set-theme]').removeClass('active').attr('aria-pressed', 'false');
         $(`[data-set-theme="${themeKey}"]`).addClass('active').attr('aria-pressed', 'true');
 
+        // Sync Three.js Contact Network 3D scene palette if initialized
+        if (typeof window.__syncContactNetworkTheme === 'function') {
+            window.__syncContactNetworkTheme(themeKey);
+        }
+
         if (showNotification) {
             showToast('Theme Updated', `Switched to ${THEME_NAMES[themeKey]} mode`, iconClass);
         }
@@ -853,23 +858,25 @@ $(function () {
     });
 
     /* ----------------------------------------------------------------------
-       5. DIRECT CONTACT FORM, UBUNTU BASH ANIMATION & ONE-CLICK EMAIL COPY
+       5. GET IN TOUCH — THREE.JS NETWORK 3D & GLASSMORPHIC UBUNTU TERMINAL
        ---------------------------------------------------------------------- */
-    // Safe Clipboard Helper with Promise Rejection Fallback
+    // Safe Clipboard Helper with navigator.clipboard + execCommand('copy') fallback
     function copyTextToClipboard(text) {
         return new Promise(function (resolve, reject) {
             const fallbackCopy = function () {
                 try {
-                    const $temp = $('<textarea>').css({
-                        position: 'fixed',
-                        top: '-9999px',
-                        left: '-9999px',
-                        opacity: 0
-                    });
-                    $('body').append($temp);
-                    $temp.val(text).trigger('select');
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.top = '-9999px';
+                    ta.style.left = '-9999px';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ta.setSelectionRange(0, text.length);
                     const ok = document.execCommand('copy');
-                    $temp.remove();
+                    document.body.removeChild(ta);
                     if (ok) resolve();
                     else reject(new Error('execCommand copy failed'));
                 } catch (err) {
@@ -885,168 +892,753 @@ $(function () {
         });
     }
 
-    // Ubuntu Bash Terminal: Play Once on First Desktop Viewport Entry (<= 0.9s, links stay clickable)
-    function initUbuntuBashAnimation() {
-        const $card = $('.ubuntu-terminal-card');
-        const $blocks = $card.find('.ubuntu-cmd-block');
-        if (!$blocks.length) return;
-
-        const isCompactViewport = window.matchMedia('(max-width: 991.98px)').matches;
-        if (prefersReducedMotion || isCompactViewport || !('IntersectionObserver' in window) || !$card[0]) {
+    // Bottom-Center Terminal Toast Helper
+    let ctToastTimer = null;
+    function showContactToast(message) {
+        const toastEl = document.getElementById('ctToast');
+        const textEl = document.getElementById('ctToastText');
+        if (!toastEl || !textEl) {
+            showToast('Terminal', message, 'bi-check-circle-fill');
             return;
         }
-
-        const cmdList = [];
-        $blocks.each(function () {
-            const $block = $(this);
-            const $cmd = $block.find('.u-cmd');
-            const fullText = $cmd.attr('data-full-cmd') || $cmd.text().trim();
-            $cmd.attr('data-full-cmd', fullText);
-            cmdList.push({ $block, $cmd, fullText });
-        });
-
-        let hasPlayed = false;
-
-        function playOnce() {
-            if (hasPlayed) return;
-            hasPlayed = true;
-
-            // Keep all output links visible & clickable; animate only the typed command prompts rapidly
-            cmdList.forEach(item => item.$cmd.text(''));
-
-            let currentIdx = 0;
-            function runNextCommand() {
-                if (currentIdx >= cmdList.length) {
-                    $('.u-typing-cursor').remove();
-                    return;
-                }
-                const item = cmdList[currentIdx];
-                $('.u-typing-cursor').remove();
-                const $cursor = $('<span class="u-typing-cursor" aria-hidden="true"></span>');
-                item.$cmd.after($cursor);
-
-                let charIdx = 0;
-                const text = item.fullText;
-                const step = Math.max(1, Math.ceil(text.length / 8));
-
-                const typeTimer = setInterval(function () {
-                    charIdx = Math.min(text.length, charIdx + step);
-                    item.$cmd.text(text.slice(0, charIdx));
-                    if (charIdx >= text.length) {
-                        clearInterval(typeTimer);
-                        currentIdx++;
-                        setTimeout(runNextCommand, 45);
-                    }
-                }, 16);
-            }
-
-            runNextCommand();
-        }
-
-        const observer = new IntersectionObserver(function (entries, obs) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    obs.unobserve(entry.target);
-                    playOnce();
-                }
-            });
-        }, { threshold: 0.2 });
-
-        observer.observe($card[0]);
+        textEl.textContent = message;
+        toastEl.classList.add('show');
+        if (ctToastTimer) clearTimeout(ctToastTimer);
+        ctToastTimer = setTimeout(function () {
+            toastEl.classList.remove('show');
+        }, 2800);
     }
 
-    initUbuntuBashAnimation();
+    // Three.js "Network 3D" WebGL Background Scene (Dual-Theme Aware: Dark & Daylight Clean)
+    function initContactNetwork3D() {
+        const sectionEl = document.getElementById('contact');
+        const canvasEl = document.getElementById('contactNetworkCanvas');
+        const tiltBorderEl = document.getElementById('ctTerminalTilt');
+        const noop = { triggerPulse: function () {}, setTheme: function () {} };
 
-    // One-Click Copy Email with Inline Button Micro-Feedback (`copy` -> `copied`)
-    $(document).on('click', '.copy-email-btn', function () {
-        const $btn = $(this);
-        const email = $btn.data('email') || 'hello@yeasin.dev';
-
-        copyTextToClipboard(email).then(function () {
-            if ($btn.hasClass('u-action-btn') && !$btn.hasClass('is-copied')) {
-                const origHtml = $btn.html();
-                $btn.addClass('is-copied').html('<i class="bi bi-check2" aria-hidden="true"></i><span>copied</span>');
-                setTimeout(function () {
-                    $btn.removeClass('is-copied').html(origHtml);
-                }, 2000);
-            }
-            showToast('Email Copied', `${email} copied to clipboard`, 'bi-clipboard-check-fill');
-        }).catch(function () {
-            showToast('Copy Manually', `Email address: ${email}`, 'bi-envelope-at-fill');
-        });
-    });
-
-    // Clear inline validation state & aria-invalid as the user types
-    $('#portfolioContactForm .custom-form-control').on('input', function () {
-        $(this).removeClass('is-invalid is-valid').attr('aria-invalid', 'false');
-    });
-
-    let lastFormattedContactMessage = '';
-
-    // Direct Message Form Validation & Honest Static-Mode Email Handoff (Preserves User Input)
-    $('#portfolioContactForm').on('submit', function (e) {
-        e.preventDefault();
-        const $name = $('#contactName');
-        const $email = $('#contactEmail');
-        const $subject = $('#contactSubject');
-        const $message = $('#contactMessage');
-
-        const name = $name.val().trim();
-        const email = $email.val().trim();
-        const subject = $subject.val().trim() || 'Portfolio Inquiry';
-        const message = $message.val().trim();
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        let $firstInvalid = null;
-
-        const nameInvalid = !name;
-        $name.toggleClass('is-invalid', nameInvalid).toggleClass('is-valid', !nameInvalid).attr('aria-invalid', String(nameInvalid));
-        if (nameInvalid && !$firstInvalid) $firstInvalid = $name;
-
-        const emailInvalid = !emailRegex.test(email);
-        $email.toggleClass('is-invalid', emailInvalid).toggleClass('is-valid', !emailInvalid).attr('aria-invalid', String(emailInvalid));
-        if (emailInvalid && !$firstInvalid) $firstInvalid = $email;
-
-        const messageInvalid = !message;
-        $message.toggleClass('is-invalid', messageInvalid).toggleClass('is-valid', !messageInvalid).attr('aria-invalid', String(messageInvalid));
-        if (messageInvalid && !$firstInvalid) $firstInvalid = $message;
-
-        if ($firstInvalid) {
-            $firstInvalid.trigger('focus');
-            showToast('Check Required Fields', 'Please complete the highlighted fields before continuing.', 'bi-exclamation-triangle-fill');
-            return;
+        if (!sectionEl || !canvasEl || typeof window.THREE === 'undefined') {
+            return noop;
         }
 
-        const emailBody = `Name: ${name}\nReply-To: ${email}\n\n${message}`;
-        lastFormattedContactMessage = `To: hello@yeasin.dev\nSubject: ${subject}\n${emailBody}`;
-        const fullMailto = `mailto:hello@yeasin.dev?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
-        const isLongMailto = fullMailto.length > 1900;
-        const safeMailto = isLongMailto
-            ? `mailto:hello@yeasin.dev?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody.slice(0, 900) + '\n\n[Message truncated for mailto URL limit — use Copy Message to paste full text]')}`
-            : fullMailto;
+        const THREE_REF = window.THREE;
+        let renderer;
+        try {
+            renderer = new THREE_REF.WebGLRenderer({
+                canvas: canvasEl,
+                antialias: true,
+                alpha: false,
+                powerPreference: 'high-performance'
+            });
+        } catch (err) {
+            return noop;
+        }
 
-        $('#contactMailtoLink').attr('href', safeMailto);
-        const longNote = isLongMailto ? ' Because your message is long, click <strong>Copy Message</strong> to paste the full text cleanly.' : '';
-        $('#contactSuccessSummary').html(
-            `This static frontend does not transmit emails directly. Your draft from <strong>${$('<div>').text(name).html()}</strong> regarding <strong>${$('<div>').text(subject).html()}</strong> is preserved above — open it in your email app or copy it to send to <strong>hello@yeasin.dev</strong>.${longNote}`
-        );
-        $('#contactSuccessPreview').removeClass('d-none');
-        showToast('Email Draft Ready', 'Open your email client or copy your formatted message below.', 'bi-envelope-check-fill');
+        const THEME_PALETTES = {
+            dark: {
+                bg: 0x060b16,
+                fogDensity: 0.018,
+                nodes: [0x60a5fa, 0x818cf8, 0x34d399, 0xa78bfa],
+                nodeOpacity: 0.9,
+                lineColor: 0x6366f1,
+                lineOpacity: 0.24,
+                coreColor: 0x38bdf8,
+                coreOpacity: 0.14,
+                ring1Color: 0x818cf8,
+                ring1Opacity: 0.34,
+                ring2Color: 0x34d399,
+                ring2Opacity: 0.22,
+                blending: THREE_REF.AdditiveBlending
+            },
+            light: {
+                bg: 0xeef2f9,
+                fogDensity: 0.017,
+                nodes: [0x2563eb, 0x4f46e5, 0x059669, 0x7c3aed],
+                nodeOpacity: 0.85,
+                lineColor: 0x4f46e5,
+                lineOpacity: 0.22,
+                coreColor: 0x0284c7,
+                coreOpacity: 0.16,
+                ring1Color: 0x4f46e5,
+                ring1Opacity: 0.28,
+                ring2Color: 0x059669,
+                ring2Opacity: 0.24,
+                blending: THREE_REF.NormalBlending
+            }
+        };
+
+        let activeThemeKey = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        let activePalette = THEME_PALETTES[activeThemeKey];
+
+        renderer.setClearColor(activePalette.bg, 1);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const scene = new THREE_REF.Scene();
+        scene.background = new THREE_REF.Color(activePalette.bg);
+        scene.fog = new THREE_REF.FogExp2(activePalette.bg, activePalette.fogDensity);
+
+        const initialW = sectionEl.clientWidth || window.innerWidth;
+        const initialH = sectionEl.clientHeight || window.innerHeight;
+        const camera = new THREE_REF.PerspectiveCamera(58, initialW / Math.max(1, initialH), 0.1, 200);
+        camera.position.set(0, 2, 28);
+        renderer.setSize(initialW, initialH, false);
+
+        // Soft glowing circular sprite texture for Constellation Points
+        const spriteCanvas = document.createElement('canvas');
+        spriteCanvas.width = 64;
+        spriteCanvas.height = 64;
+        const sCtx = spriteCanvas.getContext('2d');
+        if (sCtx) {
+            const grad = sCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.5, 'rgba(255,255,255,0.88)');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+            sCtx.fillStyle = grad;
+            sCtx.fillRect(0, 0, 64, 64);
+        }
+        const pointTexture = new THREE_REF.CanvasTexture(spriteCanvas);
+
+        // 1. Constellation Nodes (110 drifting THREE.Points)
+        const NODE_COUNT = 110;
+        const BOUNDS = { x: 23, yMin: -9.5, yMax: 13.5, zMin: -21, zMax: 9 };
+
+        const nodePositions = new Float32Array(NODE_COUNT * 3);
+        const nodeColors = new Float32Array(NODE_COUNT * 3);
+        const nodeVelocities = new Float32Array(NODE_COUNT * 3);
+        const tmpColor = new THREE_REF.Color();
+
+        for (let i = 0; i < NODE_COUNT; i++) {
+            const idx = i * 3;
+            nodePositions[idx] = (Math.random() * 2 - 1) * BOUNDS.x;
+            nodePositions[idx + 1] = BOUNDS.yMin + Math.random() * (BOUNDS.yMax - BOUNDS.yMin);
+            nodePositions[idx + 2] = BOUNDS.zMin + Math.random() * (BOUNDS.zMax - BOUNDS.zMin);
+
+            nodeVelocities[idx] = (Math.random() - 0.5) * 0.032;
+            nodeVelocities[idx + 1] = (Math.random() - 0.5) * 0.024;
+            nodeVelocities[idx + 2] = (Math.random() - 0.5) * 0.028;
+
+            tmpColor.setHex(activePalette.nodes[i % activePalette.nodes.length]);
+            nodeColors[idx] = tmpColor.r;
+            nodeColors[idx + 1] = tmpColor.g;
+            nodeColors[idx + 2] = tmpColor.b;
+        }
+
+        const pointsGeo = new THREE_REF.BufferGeometry();
+        const pointsPosAttr = new THREE_REF.BufferAttribute(nodePositions, 3);
+        const pointsColAttr = new THREE_REF.BufferAttribute(nodeColors, 3);
+        pointsGeo.setAttribute('position', pointsPosAttr);
+        pointsGeo.setAttribute('color', pointsColAttr);
+
+        const pointsMat = new THREE_REF.PointsMaterial({
+            size: 0.42,
+            map: pointTexture,
+            vertexColors: true,
+            transparent: true,
+            opacity: activePalette.nodeOpacity,
+            blending: activePalette.blending,
+            depthWrite: false,
+            sizeAttenuation: true
+        });
+        const constellationPoints = new THREE_REF.Points(pointsGeo, pointsMat);
+        scene.add(constellationPoints);
+
+        // 2. Dynamic Connecting Lines (max 500 segments)
+        const MAX_SEGMENTS = 500;
+        const linePositions = new Float32Array(MAX_SEGMENTS * 2 * 3);
+        const lineGeo = new THREE_REF.BufferGeometry();
+        const linePosAttr = new THREE_REF.BufferAttribute(linePositions, 3);
+        lineGeo.setAttribute('position', linePosAttr);
+        lineGeo.setDrawRange(0, 0);
+
+        const lineMat = new THREE_REF.LineBasicMaterial({
+            color: activePalette.lineColor,
+            transparent: true,
+            opacity: activePalette.lineOpacity,
+            blending: activePalette.blending,
+            depthWrite: false
+        });
+        const connectionLines = new THREE_REF.LineSegments(lineGeo, lineMat);
+        scene.add(connectionLines);
+
+        // 3. Center Wireframe Core: IcosahedronGeometry(9.5, 1) at (0, 0, -9)
+        const coreGeo = new THREE_REF.IcosahedronGeometry(9.5, 1);
+        const coreMat = new THREE_REF.MeshBasicMaterial({
+            color: activePalette.coreColor,
+            wireframe: true,
+            transparent: true,
+            opacity: activePalette.coreOpacity
+        });
+        const coreMesh = new THREE_REF.Mesh(coreGeo, coreMat);
+        coreMesh.position.set(0, 0, -9);
+        scene.add(coreMesh);
+
+        // 4. Two Orbital Rings at (0, 0, -9)
+        const ring1Geo = new THREE_REF.TorusGeometry(13.5, 0.045, 12, 100);
+        const ring1Mat = new THREE_REF.MeshBasicMaterial({
+            color: activePalette.ring1Color,
+            transparent: true,
+            opacity: activePalette.ring1Opacity
+        });
+        const ring1 = new THREE_REF.Mesh(ring1Geo, ring1Mat);
+        ring1.position.set(0, 0, -9);
+        ring1.rotation.x = Math.PI * 0.36;
+        scene.add(ring1);
+
+        const ring2Geo = new THREE_REF.TorusGeometry(16.2, 0.035, 12, 100);
+        const ring2Mat = new THREE_REF.MeshBasicMaterial({
+            color: activePalette.ring2Color,
+            transparent: true,
+            opacity: activePalette.ring2Opacity
+        });
+        const ring2 = new THREE_REF.Mesh(ring2Geo, ring2Mat);
+        ring2.position.set(0, 0, -9);
+        ring2.rotation.x = -Math.PI * 0.3;
+        ring2.rotation.y = Math.PI * 0.2;
+        scene.add(ring2);
+
+        // 5. Receding Floor Grids at y = -11 (Dark & Light pre-built for zero-lag switching)
+        function styleGrid(grid, opacity) {
+            grid.position.y = -11;
+            if (Array.isArray(grid.material)) {
+                grid.material.forEach(function (m) {
+                    m.transparent = true;
+                    m.opacity = opacity;
+                });
+            } else if (grid.material) {
+                grid.material.transparent = true;
+                grid.material.opacity = opacity;
+            }
+            return grid;
+        }
+
+        const darkFloorGrid = styleGrid(new THREE_REF.GridHelper(90, 42, 0x38bdf8, 0x1e293b), 0.26);
+        const lightFloorGrid = styleGrid(new THREE_REF.GridHelper(90, 42, 0x6366f1, 0xcbd5e1), 0.34);
+        darkFloorGrid.visible = activeThemeKey === 'dark';
+        lightFloorGrid.visible = activeThemeKey === 'light';
+        scene.add(darkFloorGrid);
+        scene.add(lightFloorGrid);
+
+        function applyThreeTheme(themeKey) {
+            activeThemeKey = themeKey === 'light' ? 'light' : 'dark';
+            activePalette = THEME_PALETTES[activeThemeKey];
+
+            renderer.setClearColor(activePalette.bg, 1);
+            scene.background.setHex(activePalette.bg);
+            scene.fog.color.setHex(activePalette.bg);
+            scene.fog.density = activePalette.fogDensity;
+
+            for (let i = 0; i < NODE_COUNT; i++) {
+                const idx = i * 3;
+                tmpColor.setHex(activePalette.nodes[i % activePalette.nodes.length]);
+                nodeColors[idx] = tmpColor.r;
+                nodeColors[idx + 1] = tmpColor.g;
+                nodeColors[idx + 2] = tmpColor.b;
+            }
+            pointsColAttr.needsUpdate = true;
+
+            pointsMat.opacity = activePalette.nodeOpacity;
+            pointsMat.blending = activePalette.blending;
+            pointsMat.needsUpdate = true;
+
+            lineMat.color.setHex(activePalette.lineColor);
+            lineMat.opacity = activePalette.lineOpacity;
+            lineMat.blending = activePalette.blending;
+            lineMat.needsUpdate = true;
+
+            coreMat.color.setHex(activePalette.coreColor);
+            coreMat.opacity = activePalette.coreOpacity;
+
+            ring1Mat.color.setHex(activePalette.ring1Color);
+            ring1Mat.opacity = activePalette.ring1Opacity;
+
+            ring2Mat.color.setHex(activePalette.ring2Color);
+            ring2Mat.opacity = activePalette.ring2Opacity;
+
+            darkFloorGrid.visible = activeThemeKey === 'dark';
+            lightFloorGrid.visible = activeThemeKey === 'light';
+
+            if (prefersReducedMotion || !rafId) {
+                renderFrame(false);
+            }
+        }
+
+        // Mouse Parallax & Pulse State
+        let targetMouseX = 0;
+        let targetMouseY = 0;
+        let smoothMouseX = 0;
+        let smoothMouseY = 0;
+        let pulseStrength = 0;
+        let pulseBorderTimer = null;
+        let isSectionVisible = true;
+        let rafId = null;
+
+        function updateConnections(connectThreshold) {
+            const thresholdSq = connectThreshold * connectThreshold;
+            let segCount = 0;
+
+            for (let i = 0; i < NODE_COUNT && segCount < MAX_SEGMENTS; i++) {
+                const i3 = i * 3;
+                const ax = nodePositions[i3];
+                const ay = nodePositions[i3 + 1];
+                const az = nodePositions[i3 + 2];
+
+                for (let j = i + 1; j < NODE_COUNT && segCount < MAX_SEGMENTS; j++) {
+                    const j3 = j * 3;
+                    const dx = ax - nodePositions[j3];
+                    const dy = ay - nodePositions[j3 + 1];
+                    const dz = az - nodePositions[j3 + 2];
+                    const distSq = dx * dx + dy * dy + dz * dz;
+
+                    if (distSq <= thresholdSq) {
+                        const outIdx = segCount * 6;
+                        linePositions[outIdx] = ax;
+                        linePositions[outIdx + 1] = ay;
+                        linePositions[outIdx + 2] = az;
+                        linePositions[outIdx + 3] = nodePositions[j3];
+                        linePositions[outIdx + 4] = nodePositions[j3 + 1];
+                        linePositions[outIdx + 5] = nodePositions[j3 + 2];
+                        segCount++;
+                    }
+                }
+            }
+
+            lineGeo.setDrawRange(0, segCount * 2);
+            linePosAttr.needsUpdate = true;
+        }
+
+        function renderFrame(stepMotion) {
+            if (stepMotion) {
+                const speedBoost = 1 + pulseStrength * 1.4;
+                for (let i = 0; i < NODE_COUNT; i++) {
+                    const idx = i * 3;
+                    let nx = nodePositions[idx] + nodeVelocities[idx] * speedBoost;
+                    let ny = nodePositions[idx + 1] + nodeVelocities[idx + 1] * speedBoost;
+                    let nz = nodePositions[idx + 2] + nodeVelocities[idx + 2] * speedBoost;
+
+                    if (nx > BOUNDS.x || nx < -BOUNDS.x) {
+                        nodeVelocities[idx] *= -1;
+                        nx = Math.max(-BOUNDS.x, Math.min(BOUNDS.x, nx));
+                    }
+                    if (ny > BOUNDS.yMax || ny < BOUNDS.yMin) {
+                        nodeVelocities[idx + 1] *= -1;
+                        ny = Math.max(BOUNDS.yMin, Math.min(BOUNDS.yMax, ny));
+                    }
+                    if (nz > BOUNDS.zMax || nz < BOUNDS.zMin) {
+                        nodeVelocities[idx + 2] *= -1;
+                        nz = Math.max(BOUNDS.zMin, Math.min(BOUNDS.zMax, nz));
+                    }
+
+                    nodePositions[idx] = nx;
+                    nodePositions[idx + 1] = ny;
+                    nodePositions[idx + 2] = nz;
+                }
+                pointsPosAttr.needsUpdate = true;
+
+                // Rotate core & orbital rings
+                coreMesh.rotation.y += 0.0028 + pulseStrength * 0.009;
+                coreMesh.rotation.x += 0.0014 + pulseStrength * 0.004;
+                ring1.rotation.z += 0.0036 + pulseStrength * 0.011;
+                ring2.rotation.z -= 0.0026 + pulseStrength * 0.008;
+
+                // Subtle pulse expansion & glow decay (relative to active theme opacity)
+                const coreScale = 1 + pulseStrength * 0.1;
+                coreMesh.scale.set(coreScale, coreScale, coreScale);
+                coreMat.opacity = activePalette.coreOpacity + pulseStrength * 0.24;
+                lineMat.opacity = activePalette.lineOpacity + pulseStrength * 0.24;
+                ring1Mat.opacity = activePalette.ring1Opacity + pulseStrength * 0.28;
+                ring2Mat.opacity = activePalette.ring2Opacity + pulseStrength * 0.24;
+
+                pulseStrength *= 0.94;
+                if (pulseStrength < 0.003) pulseStrength = 0;
+            }
+
+            const connectDist = 7.4 + pulseStrength * 2.4;
+            updateConnections(connectDist);
+
+            // Smooth mouse camera parallax
+            smoothMouseX += (targetMouseX - smoothMouseX) * 0.06;
+            smoothMouseY += (targetMouseY - smoothMouseY) * 0.06;
+            camera.position.x = smoothMouseX * 3.4;
+            camera.position.y = 2 + smoothMouseY * -2.1;
+            camera.lookAt(0, 0, -4);
+
+            renderer.render(scene, camera);
+        }
+
+        function animateLoop() {
+            if (!isSectionVisible || document.hidden || prefersReducedMotion) {
+                rafId = null;
+                return;
+            }
+            rafId = requestAnimationFrame(animateLoop);
+            renderFrame(true);
+        }
+
+        function startLoop() {
+            if (prefersReducedMotion) {
+                renderFrame(false);
+                return;
+            }
+            if (!rafId && isSectionVisible && !document.hidden) {
+                rafId = requestAnimationFrame(animateLoop);
+            }
+        }
+
+        function stopLoop() {
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        }
+
+        function handleResize() {
+            const w = sectionEl.clientWidth || window.innerWidth;
+            const h = sectionEl.clientHeight || window.innerHeight;
+            camera.aspect = w / Math.max(1, h);
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+            if (prefersReducedMotion || !rafId) {
+                renderFrame(false);
+            }
+        }
+
+        window.addEventListener('resize', handleResize, { passive: true });
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(handleResize);
+            ro.observe(sectionEl);
+        }
+
+        sectionEl.addEventListener('mousemove', function (e) {
+            const rect = sectionEl.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            targetMouseX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            targetMouseY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        }, { passive: true });
+
+        sectionEl.addEventListener('mouseleave', function () {
+            targetMouseX = 0;
+            targetMouseY = 0;
+        }, { passive: true });
+
+        if ('IntersectionObserver' in window) {
+            const visObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    isSectionVisible = entry.isIntersecting;
+                    if (isSectionVisible) {
+                        startLoop();
+                    } else {
+                        stopLoop();
+                    }
+                });
+            }, { rootMargin: '220px 0px' });
+            visObserver.observe(sectionEl);
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                stopLoop();
+            } else {
+                startLoop();
+            }
+        });
+
+        // Initial frame + kick off loop
+        renderFrame(false);
+        startLoop();
+
+        return {
+            setTheme: applyThreeTheme,
+            triggerPulse: function (intensity) {
+                const power = typeof intensity === 'number' ? intensity : 0.85;
+                pulseStrength = Math.min(1.4, Math.max(pulseStrength, power));
+                if (tiltBorderEl) {
+                    tiltBorderEl.classList.add('is-pulsing');
+                    if (pulseBorderTimer) clearTimeout(pulseBorderTimer);
+                    pulseBorderTimer = setTimeout(function () {
+                        tiltBorderEl.classList.remove('is-pulsing');
+                    }, 520);
+                }
+                if (prefersReducedMotion) {
+                    renderFrame(false);
+                }
+            }
+        };
+    }
+
+    const contactNetwork3D = initContactNetwork3D();
+    window.__syncContactNetworkTheme = function (themeKey) {
+        contactNetwork3D.setTheme(themeKey);
+    };
+
+    // Live Ticking Dhaka Time (DHAKA HH:MM:SS UTC+6)
+    function initDhakaClock() {
+        const clockEl = document.getElementById('ctDhakaClock');
+        if (!clockEl) return;
+
+        let formatter = null;
+        try {
+            formatter = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Dhaka',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+        } catch (err) {
+            formatter = null;
+        }
+
+        function updateClock() {
+            let timeStr = '';
+            if (formatter) {
+                timeStr = formatter.format(new Date());
+            } else {
+                const now = new Date();
+                const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+                const dhaka = new Date(utcMs + 6 * 3600000);
+                const pad = function (n) { return String(n).padStart(2, '0'); };
+                timeStr = `${pad(dhaka.getHours())}:${pad(dhaka.getMinutes())}:${pad(dhaka.getSeconds())}`;
+            }
+            clockEl.textContent = `DHAKA ${timeStr} UTC+6`;
+        }
+
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+
+    initDhakaClock();
+
+    // Sequential Typing Boot Animation (24-44ms/char + blinking cyan cursor + output reveal + 3D pulse)
+    function initContactTerminalBoot() {
+        const terminalCard = document.getElementById('ctTerminalCard');
+        const rowEls = Array.from(document.querySelectorAll('#ctTerminalBody .ct-cmd-row'));
+        if (!terminalCard || !rowEls.length) {
+            return { replay: function () {} };
+        }
+
+        const rows = rowEls.map(function (rowEl) {
+            const cmdEl = rowEl.querySelector('.ct-p-cmd');
+            const outEl = rowEl.querySelector('.ct-output-line');
+            const fullCmd = cmdEl ? (cmdEl.getAttribute('data-full-cmd') || cmdEl.textContent.trim()) : '';
+            if (cmdEl) cmdEl.setAttribute('data-full-cmd', fullCmd);
+            return { rowEl, cmdEl, outEl, fullCmd };
+        });
+
+        let bootRunId = 0;
+        let hasAutoPlayed = false;
+        let activeTimers = [];
+
+        function clearActiveTimers() {
+            activeTimers.forEach(function (id) { clearTimeout(id); });
+            activeTimers = [];
+            terminalCard.querySelectorAll('.ct-cursor').forEach(function (c) { c.remove(); });
+        }
+
+        function showAllInstant() {
+            clearActiveTimers();
+            rows.forEach(function (r) {
+                r.rowEl.classList.remove('ct-row-pending', 'ct-row-typing');
+                r.rowEl.classList.add('ct-row-done');
+                if (r.cmdEl) r.cmdEl.textContent = r.fullCmd;
+                if (r.outEl) {
+                    r.outEl.classList.remove('ct-out-hidden');
+                    r.outEl.classList.add('ct-out-visible');
+                }
+            });
+        }
+
+        function runBootSequence() {
+            const myRunId = ++bootRunId;
+            clearActiveTimers();
+
+            // Expand terminal body if currently minimized
+            if (terminalCard.classList.contains('is-minimized')) {
+                terminalCard.classList.remove('is-minimized');
+                const toggleBtn = document.getElementById('ctDotToggle');
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+            }
+
+            if (prefersReducedMotion) {
+                showAllInstant();
+                contactNetwork3D.triggerPulse(0.5);
+                return;
+            }
+
+            rows.forEach(function (r) {
+                r.rowEl.classList.remove('ct-row-typing', 'ct-row-done');
+                r.rowEl.classList.add('ct-row-pending');
+                if (r.cmdEl) r.cmdEl.textContent = '';
+                if (r.outEl) {
+                    r.outEl.classList.remove('ct-out-visible');
+                    r.outEl.classList.add('ct-out-hidden');
+                }
+            });
+
+            let rowIdx = 0;
+
+            function typeNextRow() {
+                if (myRunId !== bootRunId) return;
+                if (rowIdx >= rows.length) {
+                    terminalCard.querySelectorAll('.ct-cursor').forEach(function (c) { c.remove(); });
+                    return;
+                }
+
+                const item = rows[rowIdx];
+                item.rowEl.classList.remove('ct-row-pending');
+                item.rowEl.classList.add('ct-row-typing');
+
+                terminalCard.querySelectorAll('.ct-cursor').forEach(function (c) { c.remove(); });
+                const cursorEl = document.createElement('span');
+                cursorEl.className = 'ct-cursor';
+                cursorEl.setAttribute('aria-hidden', 'true');
+                if (item.cmdEl) {
+                    item.cmdEl.after(cursorEl);
+                }
+
+                let charIdx = 0;
+                const fullText = item.fullCmd;
+
+                function typeNextChar() {
+                    if (myRunId !== bootRunId) return;
+                    charIdx++;
+                    if (item.cmdEl) {
+                        item.cmdEl.textContent = fullText.slice(0, charIdx);
+                    }
+
+                    if (charIdx < fullText.length) {
+                        const delay = 24 + Math.floor(Math.random() * 21); // 24-44ms/char
+                        activeTimers.push(setTimeout(typeNextChar, delay));
+                    } else {
+                        // Command finished -> reveal output row & trigger subtle 3D pulse
+                        const revealTimer = setTimeout(function () {
+                            if (myRunId !== bootRunId) return;
+                            item.rowEl.classList.remove('ct-row-typing');
+                            item.rowEl.classList.add('ct-row-done');
+                            if (item.outEl) {
+                                item.outEl.classList.remove('ct-out-hidden');
+                                item.outEl.classList.add('ct-out-visible');
+                            }
+                            contactNetwork3D.triggerPulse(0.42);
+                            rowIdx++;
+                            activeTimers.push(setTimeout(typeNextRow, 150));
+                        }, 110);
+                        activeTimers.push(revealTimer);
+                    }
+                }
+
+                activeTimers.push(setTimeout(typeNextChar, 45));
+            }
+
+            activeTimers.push(setTimeout(typeNextRow, 120));
+        }
+
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+            showAllInstant();
+        } else {
+            // Pre-arm rows so scrolling into #contact boots cleanly with zero flash
+            rows.forEach(function (r) {
+                r.rowEl.classList.add('ct-row-pending');
+                if (r.cmdEl) r.cmdEl.textContent = '';
+                if (r.outEl) r.outEl.classList.add('ct-out-hidden');
+            });
+
+            const bootObserver = new IntersectionObserver(function (entries, obs) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting && !hasAutoPlayed) {
+                        hasAutoPlayed = true;
+                        obs.unobserve(entry.target);
+                        runBootSequence();
+                    }
+                });
+            }, { threshold: 0.15 });
+            bootObserver.observe(terminalCard);
+        }
+
+        return {
+            replay: function () {
+                hasAutoPlayed = true;
+                runBootSequence();
+            }
+        };
+    }
+
+    const contactTerminalBoot = initContactTerminalBoot();
+
+    // Desktop 3D Card Tilt (up to ~4deg) & Soft Radial Cursor Glare
+    function initContactCardTilt() {
+        const stageEl = document.getElementById('ctTerminalStage');
+        const tiltEl = document.getElementById('ctTerminalTilt');
+        const cardEl = document.getElementById('ctTerminalCard');
+        if (!stageEl || !tiltEl || !cardEl) return;
+
+        const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        if (!canHover || prefersReducedMotion) return;
+
+        stageEl.addEventListener('mousemove', function (e) {
+            const rect = tiltEl.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+
+            const rotateY = ((px - 0.5) * 8).toFixed(2);   // -4deg to +4deg
+            const rotateX = ((0.5 - py) * 8).toFixed(2);   // -4deg to +4deg
+            tiltEl.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+
+            cardEl.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+            cardEl.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+            cardEl.classList.add('has-glare');
+        }, { passive: true });
+
+        stageEl.addEventListener('mouseleave', function () {
+            tiltEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            cardEl.classList.remove('has-glare');
+        }, { passive: true });
+    }
+
+    initContactCardTilt();
+
+    // Interactive Window Dots: Red (replay), Yellow (minimize/expand), Green (3D pulse + toast)
+    $('#ctDotReplay').on('click', function () {
+        contactTerminalBoot.replay();
+        contactNetwork3D.triggerPulse(0.65);
+        showContactToast('Replaying terminal boot sequence');
     });
 
-    // Copy formatted message from Contact Ready panel
-    $('#contactCopyMsgBtn').on('click', function () {
-        if (!lastFormattedContactMessage) return;
+    $('#ctDotToggle').on('click', function () {
+        const cardEl = document.getElementById('ctTerminalCard');
+        if (!cardEl) return;
+        const minimized = cardEl.classList.toggle('is-minimized');
+        $(this).attr('aria-expanded', String(!minimized));
+        setTimeout(function () {
+            if (typeof refreshScrollMetrics === 'function') refreshScrollMetrics();
+        }, 360);
+    });
+
+    $('#ctDotPulse').on('click', function () {
+        contactNetwork3D.triggerPulse(1.15);
+        showContactToast('3D network pulse transmitted');
+    });
+
+    // One-Click Copy Email (`copy` -> `✓ copied` + toast + 3D pulse)
+    let copyBtnResetTimer = null;
+    $(document).on('click', '.copy-email-btn', function () {
         const $btn = $(this);
-        copyTextToClipboard(lastFormattedContactMessage).then(function () {
-            const origHtml = $btn.html();
-            $btn.html('<i class="bi bi-check2" aria-hidden="true"></i><span>Copied!</span>');
-            setTimeout(function () {
-                $btn.html(origHtml);
-            }, 2000);
-            showToast('Message Copied', 'Formatted message copied to clipboard', 'bi-clipboard-check-fill');
+        const email = $btn.data('email') || 'yeasinshuvo76@gmail.com';
+
+        copyTextToClipboard(email).then(function () {
+            if ($btn.hasClass('ct-action-btn')) {
+                if (!$btn.data('orig-html')) {
+                    $btn.data('orig-html', $btn.html());
+                }
+                $btn.addClass('is-copied').html('<span aria-hidden="true">✓</span><span class="ct-btn-label">copied</span>');
+                if (copyBtnResetTimer) clearTimeout(copyBtnResetTimer);
+                copyBtnResetTimer = setTimeout(function () {
+                    $btn.removeClass('is-copied').html($btn.data('orig-html'));
+                }, 2200);
+            }
+            contactNetwork3D.triggerPulse(0.95);
+            showContactToast(`Copied ${email} to clipboard`);
         }).catch(function () {
-            showToast('Copy Failed', 'Please select and copy your message from the form above.', 'bi-exclamation-circle-fill');
+            showContactToast(`Email: ${email}`);
         });
     });
 
@@ -1168,10 +1760,8 @@ $(function () {
             { selector: '#testimonials .text-center.mb-5', anim: 'sr-up', stagger: 0 },
             { selector: '#testimonials .row > [class*="col-"]', anim: 'sr-scale', stagger: 105, mod: 3 },
 
-            // Section 6: Direct Contact (#contact)
-            { selector: '#contact .text-center.mb-5', anim: 'sr-up', stagger: 0 },
-            { selector: '#contact .contact-bash-col', anim: 'sr-left', stagger: 0, baseDelay: 70 },
-            { selector: '#contact .contact-form-col', anim: 'sr-right', stagger: 0, baseDelay: 140 },
+            // Section 6: Direct Contact (#contact) — terminal uses its own sequential boot animation
+            { selector: '#contact .ct-header-block', anim: 'sr-up', stagger: 0 },
 
             // Footer
             { selector: '.ashik-footer .ashik-footer-col', anim: 'sr-up', stagger: 95 },
@@ -1255,9 +1845,9 @@ $(function () {
             { group: 'Navigation', label: 'Get In Touch', hint: '#contact', icon: 'bi-terminal', keywords: 'email message ubuntu', run: () => document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' }) },
 
             { group: 'Quick Actions', label: 'Download Resume (PDF)', hint: 'Yeasin_CV.pdf', icon: 'bi-file-earmark-arrow-down', keywords: 'cv pdf', run: () => triggerResumeDownload('assets/Yeasin_CV.pdf') },
-            { group: 'Quick Actions', label: 'Copy Email Address', hint: 'hello@yeasin.dev', icon: 'bi-clipboard-check', keywords: 'mail clipboard', run: () => $('.copy-email-btn').first().trigger('click') },
-            { group: 'Quick Actions', label: 'Open GitHub Profile', hint: 'github.com', icon: 'bi-github', keywords: 'code repos', run: () => window.open('https://github.com/yeasin-dev', '_blank', 'noopener,noreferrer') },
-            { group: 'Quick Actions', label: 'Open LinkedIn Profile', hint: 'linkedin.com', icon: 'bi-linkedin', keywords: 'social profile', run: () => window.open('https://linkedin.com/in/yeasin-dev', '_blank', 'noopener,noreferrer') },
+            { group: 'Quick Actions', label: 'Copy Email Address', hint: 'yeasinshuvo76@gmail.com', icon: 'bi-clipboard-check', keywords: 'mail clipboard', run: () => $('.copy-email-btn').first().trigger('click') },
+            { group: 'Quick Actions', label: 'Open GitHub Profile', hint: 'github.com/Yeasinarafatshuvo', icon: 'bi-github', keywords: 'code repos', run: () => window.open('https://github.com/Yeasinarafatshuvo', '_blank', 'noopener,noreferrer') },
+            { group: 'Quick Actions', label: 'Open LinkedIn Profile', hint: 'linkedin.com', icon: 'bi-linkedin', keywords: 'social profile', run: () => window.open('https://www.linkedin.com/in/yeasin-arafat-93b34919a/', '_blank', 'noopener,noreferrer') },
             { group: 'Quick Actions', label: 'Hero IDE: C# (.NET 8)', hint: 'Developer.cs', icon: 'bi-filetype-cs', keywords: 'csharp dotnet code', run: () => { $('.ak-file-tab[data-ide-tab="cs"]').trigger('click'); document.querySelector('#home')?.scrollIntoView({ behavior: 'smooth' }); } },
             { group: 'Quick Actions', label: 'Hero IDE: PHP Laravel', hint: 'Engineer.php', icon: 'bi-filetype-php', keywords: 'php laravel code', run: () => { $('.ak-file-tab[data-ide-tab="php"]').trigger('click'); document.querySelector('#home')?.scrollIntoView({ behavior: 'smooth' }); } },
             { group: 'Quick Actions', label: 'Hero IDE: SQL Profile Query', hint: 'Profile.sql', icon: 'bi-filetype-sql', keywords: 'sql database profile skills select', run: () => { $('.ak-file-tab[data-ide-tab="sql"]').trigger('click'); document.querySelector('#home')?.scrollIntoView({ behavior: 'smooth' }); } },

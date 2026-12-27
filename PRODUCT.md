@@ -30,7 +30,7 @@ Currently developed and reviewed as a static frontend (`index.html`, `assets/css
   - Skills use interactive buttons with domain filter tabs (`All | Backend | Frontend | Database | DevOps`)—no percentage bars or plain text lists.
   - Resume download triggers direct PDF download (`assets/Yeasin_CV.pdf`)—no printable resume modal.
   - Projects provide direct `Live View` and `GitHub` links—no project category filter bar or Case Study modal.
-  - Contact form keeps the title `Leave a message`, label `Subject`, and no input placeholders.
+  - Contact section uses a single centered glassmorphic Ubuntu Bash Terminal over a Three.js "Network 3D" background (5 direct contact command rows — Email copy, WhatsApp chat, GitHub, LinkedIn, Location) with no contact form, no 3D mode toolbar, and no interactive shell input prompt.
 - **Undecided / deferred:** Exact backend stack and API contract for contact delivery and dynamic content management, plus final production domain and live links.
 
 ## Brand Commitments
@@ -42,7 +42,7 @@ Currently developed and reviewed as a static frontend (`index.html`, `assets/css
 ## Evidence on Hand
 
 - **Existing static codebase:** `index.html`, `assets/css/style.css`, `assets/js/main.js`.
-- **Placeholders not to fabricate:** Current project demo URLs (`example.com/*`), contact details (`hello@yeasin.dev`, `+880 1700-000000`, `github.com/yeasin-dev`, `linkedin.com/in/yeasin-dev`), company/review entries, and resume PDF (`assets/Yeasin_CV.pdf`) are temporary frontend placeholders until real backend data and personal assets are supplied. Never invent real client claims, production benchmarks, or deployment promises.
+- **Placeholders not to fabricate:** Current project demo URLs (`example.com/*`), company/review entries, and resume PDF (`assets/Yeasin_CV.pdf`) are temporary frontend placeholders until real backend data and personal assets are supplied. Never invent real client claims, production benchmarks, or deployment promises.
 
 ## Product Principles
 
